@@ -38,6 +38,7 @@ import CreateRoomModal from './components/CreateRoomModal';
 import CatchphraseModal from './components/CatchphraseModal';
 import AuthModal from './components/AuthModal';
 import AvatarRenderer from './components/AvatarRenderer';
+import PartnerInquiryModal from './components/PartnerInquiryModal';
 
 export default function App() {
   // 1. 온보딩 상태 (사용자 지정 행정구역: 인천광역시 연수구 기본)
@@ -56,6 +57,7 @@ export default function App() {
   // 3. 회원가입 & 로그인 모달
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [showPartnerInquiry, setShowPartnerInquiry] = useState(false);
 
   // 4. 만남의 암호 팝업
   const [showCatchphraseModal, setShowCatchphraseModal] = useState(false);
@@ -281,6 +283,7 @@ export default function App() {
               onOpenCreateModal={() => setShowCreateModal(true)}
               onSelectPostDetail={setSelectedPostDetail}
               onGoToBoardTab={() => setActiveTab('board')}
+              onOpenPartnerInquiry={() => setShowPartnerInquiry(true)}
             />
           )}
 
@@ -330,6 +333,10 @@ export default function App() {
           onClose={() => setShowAuthModal(false)}
           onLoginSuccess={handleLoginSuccess}
         />
+
+        {showPartnerInquiry && (
+          <PartnerInquiryModal onClose={() => setShowPartnerInquiry(false)} />
+        )}
 
         {/* 만남의 암호 모달 */}
         <CatchphraseModal

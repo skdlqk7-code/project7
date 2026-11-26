@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Play, ShieldCheck, Flame, Heart, MessageSquare, ChevronRight, Sparkles } from 'lucide-react';
+import { Plus, Play, ShieldCheck, Flame, Heart, MessageSquare, ChevronRight, Sparkles, Handshake, ArrowUpRight } from 'lucide-react';
 import AvatarRenderer from './AvatarRenderer';
 
 export default function HomeFeed({
@@ -14,6 +14,7 @@ export default function HomeFeed({
   onOpenCreateModal,
   onSelectPostDetail,
   onGoToBoardTab,
+  onOpenPartnerInquiry,
 }) {
   const mainRooms = rooms.filter((r) => r.category !== '원데이');
   const oneDayRooms = rooms.filter((r) => r.category === '원데이');
@@ -53,6 +54,24 @@ export default function HomeFeed({
       </div>
 
       {/* 카테고리 필터 칩: CU 스타일 모던 칩 */}
+      <button
+        type="button"
+        onClick={onOpenPartnerInquiry}
+        className="group w-full rounded-3xl border border-purple-100 bg-gradient-to-r from-white via-purple-50/70 to-emerald-50/70 p-4 text-left shadow-xs transition-all hover:border-[#6B2896]/30 hover:shadow-md active:scale-[0.99]"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6B2896]/10 text-[#6B2896]">
+            <Handshake className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#008A56]">Local Partnership</span>
+            <h3 className="mt-0.5 text-sm font-extrabold text-stone-900">동네의 좋은 연결, 함께 만들어요</h3>
+            <p className="mt-1 text-[10px] leading-relaxed text-stone-500">브랜드 협업과 우리 동네 제안을 기다려요.</p>
+          </div>
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#6B2896] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </div>
+      </button>
+
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
         {['전체', '마미모임', '동네루틴', '원데이'].map((cat) => (
           <button
