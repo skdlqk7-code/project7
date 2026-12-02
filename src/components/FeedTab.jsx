@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import AvatarRenderer from './AvatarRenderer';
+import ShareDialog from './ShareDialog';
 
 const PRESET_FEED_PHOTOS = [
   { id: 'f-cafe', label: '☕ 동네 감성카페', url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80' },
@@ -33,6 +34,7 @@ export default function FeedTab({
   const [commentOpenId, setCommentOpenId] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [doubleTapHeartId, setDoubleTapHeartId] = useState(null);
+  const [shareFeed, setShareFeed] = useState(null);
 
   const fileInputRef = useRef(null);
 
@@ -205,7 +207,8 @@ export default function FeedTab({
                   </button>
                   <button
                     type="button"
-                    onClick={() => alert('링크가 복사되었습니다!')}
+                    onClick={() => setShareFeed(feed)}
+                    aria-label={`${feed.author.name} post share`}
                     className="p-1 cursor-pointer text-stone-700 hover:text-stone-900"
                   >
                     <Share2 className="w-5 h-5" />
@@ -286,6 +289,15 @@ export default function FeedTab({
       </div>
 
       {/* 새 피드 올리기 모달 */}
+      {shareFeed && (
+        <ShareDialog
+          title={`${shareFeed.author.name} post`}
+          text={`${shareFeed.content} — 동네 워밍업에서 보기`}
+          url={window.location.href}
+          onClose={() => setShareFeed(null)}
+        />
+      )}
+
       {showUploadModal && (
         <div className="fixed inset-0 z-60 bg-black/50 backdrop-blur-xs flex items-end justify-center">
           <form
