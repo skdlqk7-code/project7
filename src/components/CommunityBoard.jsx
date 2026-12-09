@@ -1,12 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Heart,
   MessageSquare,
   Plus,
   X,
   Share2,
-  Sparkles,
-  Send,
   Tag,
   Image as ImageIcon,
   Camera,
@@ -26,10 +24,19 @@ export default function CommunityBoard({
   setPosts,
   myAvatar,
   selectedDistrict,
+  externalSelectedPost,
+  onCloseExternalPost,
 }) {
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [showWriteModal, setShowWriteModal] = useState(false);
   const [selectedPostDetail, setSelectedPostDetail] = useState(null);
+
+  useEffect(() => {
+    if (externalSelectedPost) {
+      setSelectedPostDetail(externalSelectedPost);
+      onCloseExternalPost?.(null);
+    }
+  }, [externalSelectedPost, onCloseExternalPost]);
 
   // 글쓰기 폼 상태
   const [newTitle, setNewTitle] = useState('');
@@ -37,6 +44,7 @@ export default function CommunityBoard({
   const [newCategory, setNewCategory] = useState('🍳 요리·레시피');
   const [newTagInput, setNewTagInput] = useState('');
   const [attachedImage, setAttachedImage] = useState('');
+  const [newCommentText, setNewCommentText] = useState('');
 
   const fileInputRef = useRef(null);
 
@@ -51,18 +59,6 @@ export default function CommunityBoard({
     };
     reader.readAsDataURL(file);
   };
-
-  // 댓글 상태
-  const [commentsMap, setCommentsMap] = useState({
-    'post-1': [
-      { id: 1, author: '민지맘', text: '오 버터 반 스푼 꿀팁 메모합니다!! 오늘 저녁 메뉴 당첨이에요 ㅎㅎ', time: '40분 전' },
-      { id: 2, author: '하은맘', text: '아이들 야채 먹이기 진짜 힘든데 덮밥으로 하면 잘 먹더라고요!', time: '15분 전' },
-    ],
-    'post-2': [
-      { id: 1, author: '유진맘', text: '문보트 낮에 타도 덥지 않나요? 그늘막 스팟 어디인지 궁금해요~', time: '2시간 전' },
-    ],
-  });
-  const [newCommentText, setNewCommentText] = useState('');
 
   const categories = [
     '전체',
@@ -130,6 +126,7 @@ export default function CommunityBoard({
       likes: 1,
       userLiked: true,
       commentsCount: 0,
+      comments: [],
       createdAt: '방금',
       isPopular: false,
       tags: tags.length > 0 ? tags : ['동네소통'],
@@ -143,36 +140,33 @@ export default function CommunityBoard({
     setShowWriteModal(false);
   };
 
-  // 댓글 등록
-  const handleAddComment = (e) => {
-    e.preventDefault();
-    if (!newCommentText.trim() || !selectedPostDetail) return;
+  const closePostDetail = () => {
+    setSelectedPostDetail(null);
+    onCloseExternalPost?.(null);
+  };
 
-    const newComment = {
-      id: Date.now(),
-      author: myAvatar.name,
-      text: newCommentText.trim(),
-      time: '방금',
+  const handleAddComment = (event) => {
+    event.preventDefault();
+    const text = newCommentText.trim();
+    if (!text || !selectedPostDetail) return;
+
+    const comment = {
+      id: `comment-${Date.now()}`,
+      author: myAvatar.name || '익명',
+      text,
+      createdAt: '방금',
     };
 
-    setCommentsMap((prev) => ({
-      ...prev,
-      [selectedPostDetail.id]: [...(prev[selectedPostDetail.id] || []), newComment],
+    setPosts((prev) => prev.map((post) => {
+      if (post.id !== selectedPostDetail.id) return post;
+      const comments = [...(post.comments || []), comment];
+      return { ...post, comments, commentsCount: comments.length };
     }));
-
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === selectedPostDetail.id
-          ? { ...p, commentsCount: p.commentsCount + 1 }
-          : p
-      )
-    );
-
-    setSelectedPostDetail((prev) => ({
-      ...prev,
-      commentsCount: prev.commentsCount + 1,
-    }));
-
+    setSelectedPostDetail((prev) => {
+      if (!prev || prev.id !== selectedPostDetail.id) return prev;
+      const comments = [...(prev.comments || []), comment];
+      return { ...prev, comments, commentsCount: comments.length };
+    });
     setNewCommentText('');
   };
 
@@ -192,6 +186,10 @@ export default function CommunityBoard({
           <Plus className="w-3.5 h-3.5" /> 이야기 올리기
         </button>
       </div>
+
+      <p className="text-[10px] leading-relaxed text-stone-400">
+        예시 게시글입니다. 새로 작성한 글과 댓글은 이 브라우저에서만 보이며 새로고침하면 초기화됩니다.
+      </p>
 
       {/* 카테고리 필터 칩 */}
       <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -295,7 +293,7 @@ export default function CommunityBoard({
                 </button>
                 <div className="flex items-center gap-1 font-semibold">
                   <MessageSquare className="w-4 h-4 text-stone-400" />
-                  <span>{post.commentsCount}</span>
+                  <span>댓글 보기</span>
                 </div>
               </div>
               <span className="text-[11px] text-stone-400">자세히 보기 →</span>
@@ -314,7 +312,7 @@ export default function CommunityBoard({
               </span>
               <button
                 type="button"
-                onClick={() => setSelectedPostDetail(null)}
+                onClick={closePostDetail}
                 className="p-1 rounded-full hover:bg-stone-100 cursor-pointer"
               >
                 <X className="w-5 h-5 text-stone-400" />
@@ -374,42 +372,41 @@ export default function CommunityBoard({
                 </button>
               </div>
 
-              {/* 댓글 목록 */}
-              <div className="space-y-2.5 pt-2 border-t border-stone-100">
+              <section className="space-y-3 pt-3 border-t border-stone-100">
                 <h5 className="text-xs font-bold text-stone-800">
-                  댓글 {selectedPostDetail.commentsCount}개
+                  댓글 {(selectedPostDetail.comments || []).length}개
                 </h5>
-
                 <div className="space-y-2">
-                  {(commentsMap[selectedPostDetail.id] || []).map((c) => (
-                    <div key={c.id} className="p-2.5 rounded-xl bg-stone-50 text-xs space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-stone-800">{c.author}</span>
-                        <span className="text-[10px] text-stone-400">{c.time}</span>
-                      </div>
-                      <p className="text-stone-600 leading-relaxed">{c.text}</p>
-                    </div>
+                  {(selectedPostDetail.comments || []).map((comment) => (
+                    <p key={comment.id} className="text-xs text-stone-700 leading-relaxed break-words">
+                      <span className="font-bold mr-1.5">{comment.author}</span>
+                      {comment.text}
+                    </p>
                   ))}
+                  {(selectedPostDetail.comments || []).length === 0 && (
+                    <p className="text-xs text-stone-400">첫 댓글을 남겨보세요.</p>
+                  )}
                 </div>
-              </div>
+                <form onSubmit={handleAddComment} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newCommentText}
+                    onChange={(event) => setNewCommentText(event.target.value)}
+                    placeholder="따뜻한 댓글을 남겨보세요..."
+                    aria-label="댓글 내용"
+                    className="min-w-0 flex-1 px-3 py-2 rounded-xl bg-stone-100 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-[#FF6B57]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!newCommentText.trim()}
+                    className="px-3.5 py-2 rounded-xl bg-[#FF6B57] text-white text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">댓글 게시</span>
+                    게시
+                  </button>
+                </form>
+              </section>
             </div>
-
-            {/* 댓글 입력창 */}
-            <form onSubmit={handleAddComment} className="flex gap-2 pt-2 border-t border-stone-200">
-              <input
-                type="text"
-                value={newCommentText}
-                onChange={(e) => setNewCommentText(e.target.value)}
-                placeholder="따뜻한 댓글을 남겨보세요..."
-                className="flex-1 px-3.5 py-2 rounded-xl bg-stone-100 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-[#FF6B57]"
-              />
-              <button
-                type="submit"
-                className="px-3.5 py-2 rounded-xl bg-[#FF6B57] hover:bg-[#f05a46] text-white text-xs font-bold cursor-pointer transition-colors"
-              >
-                <Send className="w-3.5 h-3.5" />
-              </button>
-            </form>
           </div>
         </div>
       )}

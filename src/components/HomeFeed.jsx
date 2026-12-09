@@ -1,6 +1,7 @@
 import React from 'react';
-import { Plus, Play, ShieldCheck, Flame, Heart, MessageSquare, ChevronRight, Sparkles, Handshake, ArrowUpRight } from 'lucide-react';
+import { Plus, Play, ShieldCheck, Flame, Heart, MessageSquare, ChevronRight, Sparkles, ShoppingBag, ArrowUpRight, LifeBuoy } from 'lucide-react';
 import AvatarRenderer from './AvatarRenderer';
+import { POLAR_PRODUCTS } from '../constants/polarConfig';
 
 export default function HomeFeed({
   selectedDistrict,
@@ -15,12 +16,11 @@ export default function HomeFeed({
   onSelectPostDetail,
   onGoToBoardTab,
   onOpenPartnerInquiry,
+  onOpenDigitalStore,
 }) {
-  const mainRooms = rooms.filter((r) => r.category !== '원데이');
-  const oneDayRooms = rooms.filter((r) => r.category === '원데이');
   const filteredRooms =
     categoryFilter === '전체'
-      ? mainRooms
+      ? rooms
       : rooms.filter((r) => r.category === categoryFilter);
 
   // 인기글 자동 선별: 좋아요 수 기준 내림차순 상위 3개
@@ -36,11 +36,11 @@ export default function HomeFeed({
         <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-[#00D084]/20 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10">
-          <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#00D084] text-[#00472C] uppercase tracking-wider inline-flex items-center gap-1">
-            <Sparkles className="w-2.5 h-2.5" /> {selectedDistrict} 맞춤 큐레이션
+            <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#00D084] text-[#00472C] uppercase tracking-wider inline-flex items-center gap-1">
+            <Sparkles className="w-2.5 h-2.5" /> {selectedDistrict} 동네 워밍업
           </span>
           <h2 className="text-base font-extrabold mt-1.5 leading-snug">
-            현진님을 위한<br />오늘의 워밍업 방을 골랐어요
+            오늘 시작할 수 있는<br />동네 활동을 찾아보세요
           </h2>
         </div>
 
@@ -53,27 +53,29 @@ export default function HomeFeed({
         </button>
       </div>
 
-      {/* 카테고리 필터 칩: CU 스타일 모던 칩 */}
+      {/* Polar 디지털 스토어 하이라이트 배너 */}
       <button
         type="button"
-        onClick={onOpenPartnerInquiry}
-        className="group w-full rounded-3xl border border-purple-100 bg-gradient-to-r from-white via-purple-50/70 to-emerald-50/70 p-4 text-left shadow-xs transition-all hover:border-[#6B2896]/30 hover:shadow-md active:scale-[0.99]"
+        onClick={onOpenDigitalStore}
+        className="group w-full rounded-3xl border border-purple-100 bg-gradient-to-r from-white via-purple-50/70 to-emerald-50/70 p-4 text-left shadow-xs transition-all hover:border-[#6B2896]/30 hover:shadow-md active:scale-[0.99] cursor-pointer"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6B2896]/10 text-[#6B2896]">
-            <Handshake className="h-5 w-5" />
+            <ShoppingBag className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#008A56]">Local Partnership</span>
-            <h3 className="mt-0.5 text-sm font-extrabold text-stone-900">동네의 좋은 연결, 함께 만들어요</h3>
-            <p className="mt-1 text-[10px] leading-relaxed text-stone-500">브랜드 협업과 우리 동네 제안을 기다려요.</p>
+            <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#008A56]">Polar Digital Store</span>
+            <h3 className="mt-0.5 text-sm font-extrabold text-stone-900">도트 아바타·2D 라운지 디지털 에셋 & SaaS</h3>
+            <p className="mt-1 text-[10px] leading-relaxed text-stone-500">
+              SVG/PNG 에셋 팩 · 운영 템플릿 · 스튜디오 Pro 라이선스 즉시 다운로드
+            </p>
           </div>
           <ArrowUpRight className="h-4 w-4 shrink-0 text-[#6B2896] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </div>
       </button>
 
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {['전체', '마미모임', '동네루틴', '원데이'].map((cat) => (
+        {['전체', '마미모임', '동네루틴', '취미기록'].map((cat) => (
           <button
             key={cat}
             type="button"
@@ -86,23 +88,23 @@ export default function HomeFeed({
           >
             {cat === '마미모임' && '🍼 '}
             {cat === '동네루틴' && '🏃 '}
-            {cat === '원데이' && '🎨 '}
+            {cat === '취미기록' && '🎨 '}
             {cat}
           </button>
         ))}
       </div>
 
-      {/* 메인 섹션: 모임 피드 */}
+      {/* 메인 섹션: 라운지 미리보기 피드 */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-black text-stone-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#6B2896]" />
-            {categoryFilter === '전체' ? '동네 실시간 워밍업 모임' : `${categoryFilter} 모임`}
+            {categoryFilter === '전체' ? '2D 워밍업 라운지 (미리보기)' : `${categoryFilter} 라운지 (미리보기)`}
           </h3>
-          <span className="text-[10px] text-stone-400 font-bold">5초 카운트다운 방</span>
+          <span className="text-[10px] text-stone-400 font-bold">UI 샘플 예시</span>
         </div>
 
-        {filteredRooms.map((room, idx) => (
+        {filteredRooms.map((room) => (
           <React.Fragment key={room.id}>
             <div
               onClick={() => onSelectRoomDetail(room)}
@@ -162,34 +164,6 @@ export default function HomeFeed({
               </div>
             </div>
 
-            {/* 중간에 삽입되는 동네 네이티브 광고 카드 (수익 모델 예시) */}
-            {idx === 0 && (
-              <div className="p-4 rounded-3xl bg-gradient-to-r from-purple-50 via-white to-emerald-50 border border-purple-200/80 space-y-2 shadow-xs relative overflow-hidden">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#6B2896] text-white">
-                    AD 스폰서드
-                  </span>
-                  <span className="text-[10px] text-stone-400 font-bold">{selectedDistrict} 혜택</span>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h4 className="font-extrabold text-xs text-stone-900">
-                      ☕ 송도 베이커리 "미니" 암호 제시 시 아아 1+1 쿠폰
-                    </h4>
-                    <p className="text-[11px] text-stone-500 mt-0.5">
-                      센트럴파크역 2번 출구 앞 · 등원 후 모닝커피에 최고!
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => alert('🎉 동네 카페 1+1 쿠폰이 발급되었습니다!')}
-                    className="px-3 py-1.5 rounded-xl bg-[#00D084] hover:bg-[#00b573] text-[#00472C] text-[11px] font-black shrink-0 cursor-pointer shadow-xs"
-                  >
-                    쿠폰받기
-                  </button>
-                </div>
-              </div>
-            )}
           </React.Fragment>
         ))}
       </section>
@@ -199,7 +173,7 @@ export default function HomeFeed({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Flame className="w-4 h-4 text-[#FF4B4B] fill-[#FF4B4B]" />
-            <h3 className="text-xs font-black text-stone-900">동네 실시간 인기 이야기</h3>
+            <h3 className="text-xs font-black text-stone-900">동네 인기 이야기</h3>
           </div>
           <button
             type="button"
@@ -240,7 +214,7 @@ export default function HomeFeed({
                     <Heart className="w-3 h-3 fill-current" /> {post.likes}
                   </span>
                   <span className="flex items-center gap-1 text-stone-400 font-medium">
-                    <MessageSquare className="w-3 h-3" /> {post.commentsCount}
+                    <MessageSquare className="w-3 h-3" /> 댓글 보기
                   </span>
                 </div>
               </div>
@@ -249,45 +223,55 @@ export default function HomeFeed({
         </div>
       </section>
 
-      {/* 서브 섹션: 원데이 클래스 */}
-      {categoryFilter === '전체' && (
-        <section className="space-y-2.5 pt-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black text-stone-700">
-              🎨 이번 주말 원데이 클래스
-            </h3>
-            <span className="text-[10px] text-stone-400 font-bold">사전 워밍업 제공</span>
-          </div>
-          {oneDayRooms.map((room) => (
+      {/* 서브 섹션: Polar 디지털 상품 쇼케이스 & 고객 지원 */}
+      <section className="space-y-2.5 pt-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-black text-stone-800">
+            🛍️ Polar 디지털 에셋 · SaaS 상품
+          </h3>
+          <button
+            type="button"
+            onClick={onOpenDigitalStore}
+            className="text-xs text-[#6B2896] hover:underline font-extrabold cursor-pointer"
+          >
+            스토어 열기 →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5">
+          {POLAR_PRODUCTS.slice(0, 2).map((product) => (
             <div
-              key={room.id}
-              onClick={() => onSelectRoomDetail(room)}
-              className="p-4 rounded-3xl bg-white border border-purple-50 cursor-pointer space-y-2 hover:border-purple-200 transition-all shadow-xs"
+              key={product.id}
+              onClick={onOpenDigitalStore}
+              className="p-4 rounded-3xl bg-white border border-purple-50 cursor-pointer space-y-1.5 hover:border-[#6B2896]/40 transition-all shadow-xs"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-stone-700">{room.badge}</span>
-                <span className="text-[11px] text-stone-500 font-bold">
-                  {room.current}/{room.max}명
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-50 text-[#6B2896]">
+                  {product.polarCategory}
                 </span>
+                <span className="text-xs font-black text-[#6B2896]">{product.priceDisplay}</span>
               </div>
-              <h4 className="font-extrabold text-sm text-stone-900">{room.title}</h4>
-              <p className="text-xs text-stone-600">{room.subtitle}</p>
-              <div className="flex justify-end pt-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEnterRoom(room);
-                  }}
-                  className="px-3 py-1.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-black cursor-pointer"
-                >
-                  사전 워밍업 방 입장
-                </button>
-              </div>
+              <h4 className="font-extrabold text-sm text-stone-900">{product.title}</h4>
+              <p className="text-[11px] text-stone-500">{product.tagline}</p>
             </div>
           ))}
-        </section>
-      )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenPartnerInquiry}
+          className="w-full p-3.5 rounded-2xl bg-white border border-stone-200 hover:border-[#6B2896]/40 flex items-center justify-between text-left cursor-pointer transition-colors"
+        >
+          <div className="flex items-center gap-2.5">
+            <LifeBuoy className="w-4 h-4 text-[#008A56]" />
+            <div>
+              <p className="text-xs font-bold text-stone-800">디지털 라이선스 · 결제 · 서비스 문의</p>
+              <p className="text-[10px] text-stone-400">Polar 주문, 다운로드 및 소프트웨어 지원 문의</p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-stone-400" />
+        </button>
+      </section>
     </>
   );
 }

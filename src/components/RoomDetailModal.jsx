@@ -9,7 +9,7 @@ export default function RoomDetailModal({ room, onClose, onEnter }) {
       <div className="w-full max-w-[430px] bg-white rounded-t-3xl p-5 space-y-3 shadow-2xl animate-in fade-in slide-in-from-bottom duration-200">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#FF6B57]">
-            {room.category} · {room.mode}
+            {room.category} · {room.mode} · 미리보기
           </span>
           <button
             type="button"
@@ -29,7 +29,7 @@ export default function RoomDetailModal({ room, onClose, onEnter }) {
           onClick={() => onEnter(room)}
           className="w-full py-3.5 rounded-2xl bg-[#FF6B57] hover:bg-[#f05a46] text-white text-sm font-bold shadow-md cursor-pointer transition-colors"
         >
-          5초 카운트다운 방 입장하기
+          미리보기 방 입장
         </button>
       </div>
     </div>

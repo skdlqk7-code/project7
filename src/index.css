@@ -29,3 +29,22 @@ html, body, #root {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes welcome-avatar-left {
+  0%, 100% { transform: translateX(-8px) translateY(0); }
+  50% { transform: translateX(16px) translateY(-5px); }
+}
+@keyframes welcome-avatar-right {
+  0%, 100% { transform: translateX(8px) translateY(0); }
+  50% { transform: translateX(-16px) translateY(-4px); }
+}
+@keyframes welcome-bubble {
+  0%, 100% { opacity: .78; }
+  50% { opacity: 1; }
+}
+.welcome-avatar-left { animation: welcome-avatar-left 3.2s ease-in-out infinite; }
+.welcome-avatar-right { animation: welcome-avatar-right 3.2s ease-in-out infinite; }
+.welcome-bubble { animation: welcome-bubble 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .welcome-avatar-left, .welcome-avatar-right, .welcome-bubble { animation: none; }
+}

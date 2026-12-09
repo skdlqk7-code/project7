@@ -12,68 +12,14 @@ import {
   Volume2,
   Palette,
   Image,
-  ExternalLink,
-  Tag,
-  X,
-  Ticket,
 } from 'lucide-react';
-import { AI_QUESTIONS, ROOM_BACKGROUND_THEMES } from '../constants/data';
+import { CONVERSATION_PROMPTS, ROOM_BACKGROUND_THEMES } from '../constants/data';
 import AvatarRenderer from './AvatarRenderer';
-
-// 📺 옥외 스폰서 전광판 실제 광고주 데이터 리스트
-const SPONSOR_ADS = [
-  {
-    id: 'ad-baemin',
-    sponsor: '배달의민족',
-    tag: '동네야식 5천원 할인',
-    headline: '육퇴 후 수다엔 야식이 진리! 🛵 5천원 즉시할인',
-    desc: '지금 주문 시 사용 가능한 미니미 회원 전용 5,000원 할인 쿠폰을 드립니다.',
-    emoji: '🛵',
-    couponCode: 'MINI5000',
-    linkText: '5,000원 쿠폰 다운받기',
-    badgeBg: 'bg-[#2AC1BC]',
-  },
-  {
-    id: 'ad-megacoffee',
-    sponsor: '메가MGC커피',
-    tag: '모닝커피 1+1',
-    headline: '등원 후 커피수혈 필수! ☕ 아메리카노 1+1 쿠폰',
-    desc: '우리 동네 메가MGC커피 매장에서 암호 "혹시 미니...?"를 제시하거나 쿠폰을 보여주세요!',
-    emoji: '☕',
-    couponCode: 'MEGAMINI',
-    linkText: '1+1 교환권 다운받기',
-    badgeBg: 'bg-[#FFB703]',
-  },
-  {
-    id: 'ad-carrot',
-    sponsor: '당근알바',
-    tag: '동네 단기알바',
-    headline: '우리 동네 시급 1.3만 꿀알바 🥕 3초 지원하기',
-    desc: '집 앞 10분 거리 카페, 서점, 원데이 클래스 보조 등 가볍게 일할 수 있는 동네 알바 모음!',
-    emoji: '🥕',
-    couponCode: 'CARROTJOB',
-    linkText: '동네 알바 리스트 보기',
-    badgeBg: 'bg-[#FF6F0F]',
-  },
-  {
-    id: 'ad-oliveyoung',
-    sponsor: '올리브영',
-    tag: '오늘드림 특가',
-    headline: '지친 하루 나를 위한 마스크팩 ✨ 3시간 내 집 앞 도착',
-    desc: '올리브영 오늘드림 3만원 이상 주문 시 4천원 즉시 할인 쿠폰팩 제공!',
-    emoji: '💄',
-    couponCode: 'OLIVEMINI',
-    linkText: '오늘드림 4천원 할인받기',
-    badgeBg: 'bg-[#98D85B]',
-  },
-];
 
 export default function LiveRoom({
   activeRoom,
   myAvatar,
   setMyAvatar,
-  cash,
-  setCash,
   onExit,
 }) {
   const [countdown, setCountdown] = useState(5);
@@ -86,19 +32,6 @@ export default function LiveRoom({
   const [activeSpeakerIdx, setActiveSpeakerIdx] = useState(0);
   const [chatInput, setChatInput] = useState('');
   const [effectBanner, setEffectBanner] = useState('');
-
-  // 📺 옥외 전광판 광고주 롤링 & 상세 모달 상태
-  const [currentAdIdx, setCurrentAdIdx] = useState(0);
-  const [selectedSponsorAd, setSelectedSponsorAd] = useState(null);
-  const [couponDownloaded, setCouponDownloaded] = useState(false);
-
-  // 5초마다 광고주 광고 롤링 전환
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentAdIdx((prev) => (prev + 1) % SPONSOR_ADS.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
 
   // 1. 바람의나라 스타일 자연스러운 키보드 이동 & 걷기 모션 상태
   const [facing, setFacing] = useState('down'); // 'down' | 'up' | 'left' | 'right'
@@ -283,7 +216,7 @@ export default function LiveRoom({
     };
   }, [micOn]);
 
-  const qList = AI_QUESTIONS[activeRoom.category] || AI_QUESTIONS.마미모임;
+  const qList = CONVERSATION_PROMPTS[activeRoom.category] || CONVERSATION_PROMPTS.마미모임;
   const currentQuestion = qList[questionIdx % qList.length];
 
   // 현재 선택된 배경 테마
@@ -299,15 +232,9 @@ export default function LiveRoom({
     setChatInput('');
   };
 
-  // 캐시 소모 소셜 연출
-  const triggerCashEffect = (label, cost) => {
-    if (cash < cost) {
-      setEffectBanner('캐시가 부족해요! [내 아바타] 탭에서 충전해보세요.');
-      setTimeout(() => setEffectBanner(''), 2200);
-      return;
-    }
-    setCash((prev) => prev - cost);
-    setEffectBanner(`${label} (-${cost} 캐시)`);
+  // 무료 인터랙티브 소셜 연출 (가상 캐시 미사용)
+  const triggerRoomEffect = (label) => {
+    setEffectBanner(label);
     setTimeout(() => setEffectBanner(''), 2200);
   };
 
@@ -365,7 +292,7 @@ export default function LiveRoom({
                 {activeRoom.title}
               </h2>
             </div>
-            <span className="text-xs text-amber-300 font-bold">🪙 {cash.toLocaleString()}</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 font-bold">2D 프리뷰</span>
           </div>
 
           {/* 방장 컨트롤: 배경 테마 & 소통모드 전환 */}
@@ -424,11 +351,11 @@ export default function LiveRoom({
           )}
         </div>
 
-        {/* AI 호스트 카드 */}
+        {/* 큐레이션 대화 카드 덱 */}
         <div className="mx-4 mt-2 p-3 rounded-2xl bg-gradient-to-r from-[#8B7BE8]/20 to-[#FF6B57]/15 border border-white/10 shadow-sm">
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-bold text-[#C5BAFF] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#C5BAFF]" /> AI 호스트 · 루나
+              <Sparkles className="w-3.5 h-3.5 text-[#C5BAFF]" /> 워밍업 대화 카드 덱
             </span>
             <span className="text-[11px] font-mono bg-black/40 px-2 py-0.5 rounded-md text-amber-300">
               발언턴 {turnSec}초
@@ -486,35 +413,9 @@ export default function LiveRoom({
               }}
             />
 
-            {/* 📺 옥외 스폰서 전광판: 실제 광고주 롤링 배너 */}
-            {(() => {
-              const currentAd = SPONSOR_ADS[currentAdIdx];
-              return (
-                <div
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedSponsorAd(currentAd);
-                    setCouponDownloaded(false);
-                  }}
-                  className="absolute top-1.5 inset-x-6 mx-auto max-w-[290px] bg-black/85 hover:bg-black/95 border border-amber-300/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[11px] text-amber-200 cursor-pointer shadow-lg z-10 transition-all hover:scale-102 active:scale-98"
-                >
-                  <div className="flex items-center gap-1.5 truncate">
-                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-stone-900 font-black shrink-0">
-                      AD
-                    </span>
-                    <span className="text-[10px] font-bold text-white bg-white/20 px-1.5 py-0.2 rounded shrink-0">
-                      {currentAd.sponsor}
-                    </span>
-                    <span className="text-[10px] text-amber-100 font-medium truncate">
-                      {currentAd.headline}
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-amber-300 font-extrabold ml-1.5 shrink-0 flex items-center gap-0.5">
-                    혜택보기 →
-                  </span>
-                </div>
-              );
-            })()}
+            <div className="absolute top-1.5 inset-x-6 mx-auto max-w-[290px] rounded-xl border border-white/20 bg-black/70 px-2.5 py-1.5 text-center text-[10px] font-semibold text-white/90 shadow-lg z-10">
+              라이브룸 기능 미리보기 · 채팅과 음성은 다른 사용자에게 전송되지 않습니다
+            </div>
             {selectedThemeId === 'living-room' && (
               <>
                 <div className="absolute top-2 left-4 text-xs bg-black/40 px-2 py-1 rounded-lg text-amber-200 font-bold">
@@ -623,17 +524,17 @@ export default function LiveRoom({
           <div className="flex gap-2 overflow-x-auto pb-1">
             <button
               type="button"
-              onClick={() => triggerCashEffect('☕ 전원 커피 건배 연출!', 100)}
+              onClick={() => triggerRoomEffect('☕ 전원 커피 건배 연출!')}
               className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
             >
-              ☕ 커피건배 (-100)
+              ☕ 커피건배
             </button>
             <button
               type="button"
-              onClick={() => triggerCashEffect('✨ 분위기 폭죽 발사!', 150)}
+              onClick={() => triggerRoomEffect('✨ 분위기 폭죽 발사!')}
               className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
             >
-              ✨ 폭죽연출 (-150)
+              ✨ 폭죽연출
             </button>
             <button
               type="button"
@@ -657,7 +558,7 @@ export default function LiveRoom({
               }`}
             >
               {micOn ? <Mic className="w-4 h-4 animate-pulse" /> : <MicOff className="w-4 h-4" />}
-              {micOn ? `🎙️ 실시간 마이크 켜짐 (음성 레벨: ${audioLevel}%)` : '마이크 켜고 실제 음성으로 수다 참여하기'}
+              {micOn ? `🎙️ 마이크 입력 미리보기 (레벨: ${audioLevel}%)` : '마이크 입력 레벨 미리보기'}
             </button>
           )}
 
@@ -680,70 +581,6 @@ export default function LiveRoom({
           )}
         </div>
 
-        {/* 📺 실제 광고주 전광판 상세 & 쿠폰 다운로드 모달 */}
-        {selectedSponsorAd && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="w-full max-w-[360px] bg-white rounded-3xl p-5 space-y-4 shadow-2xl animate-in zoom-in-95 text-stone-900 border border-stone-100">
-              <div className="flex items-center justify-between border-b border-stone-100 pb-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-stone-900">
-                    스폰서 제휴 AD
-                  </span>
-                  <span className="text-xs font-bold text-stone-500">
-                    {selectedSponsorAd.sponsor}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSponsorAd(null)}
-                  className="p-1 rounded-full hover:bg-stone-100 cursor-pointer"
-                >
-                  <X className="w-5 h-5 text-stone-400" />
-                </button>
-              </div>
-
-              <div className="text-center py-2 space-y-1.5">
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-3xl flex items-center justify-center mx-auto mb-2 border border-amber-200">
-                  {selectedSponsorAd.emoji}
-                </div>
-                <span className="text-[11px] font-black text-[#6B2896] bg-purple-50 px-2.5 py-0.5 rounded-full">
-                  {selectedSponsorAd.tag}
-                </span>
-                <h4 className="font-extrabold text-sm text-stone-900 leading-snug">
-                  {selectedSponsorAd.headline}
-                </h4>
-                <p className="text-xs text-stone-500 leading-relaxed px-2">
-                  {selectedSponsorAd.desc}
-                </p>
-              </div>
-
-              {/* 쿠폰 바우처 박스 */}
-              <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-dashed border-stone-300 text-center space-y-1">
-                <p className="text-[10px] text-stone-400 font-bold">미니미 전용 프로모션 코드</p>
-                <p className="text-base font-black tracking-widest text-[#6B2896]">
-                  {selectedSponsorAd.couponCode}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setCouponDownloaded(true)}
-                className={`w-full py-3.5 rounded-2xl text-xs font-bold shadow-md cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${
-                  couponDownloaded
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-[#6B2896] hover:bg-[#521c75] text-white'
-                }`}
-              >
-                <Ticket className="w-4 h-4" />
-                <span>
-                  {couponDownloaded
-                    ? '🎉 쿠폰함에 저장 완료!'
-                    : selectedSponsorAd.linkText}
-                </span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

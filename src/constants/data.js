@@ -69,12 +69,12 @@ export const REGIONS = {
 // ---------------- 2. 앱 전용 시그니처 인사말 (만남의 암호) ----------------
 export const APP_CATCHPHRASES = {
   main: '혹시... 미니...?',
-  sub: '우리 동네 워밍업 & 라이브 미니룸의 첫인사 암호',
-  detail: '처음 만나는 모임이나 라이브룸에서 어색할 때 외쳐보세요!\n"혹시... 미니님이세요? 😊"\n당근보다 더 따뜻하게 어색함을 녹여주는 우리만의 신호입니다.',
+  sub: '동네 워밍업 & 라이브 미니룸의 첫인사 암호',
+  detail: '처음 접속한 온라인 미니룸이나 라운지 미리보기에서 어색할 때 건네보세요!\n"혹시... 미니님이세요? 😊"\n가볍고 따뜻하게 대화를 시작할 수 있는 시그니처 인사말입니다.',
   options: [
-    { title: '혹시... 미니...?', desc: '가장 추천! 아바타 미니미로 처음 알아볼 때', badge: '대표 시그니처 🏆' },
-    { title: '오늘 워밍하셨어요?', desc: '동네 루틴과 가벼운 수다 시작할 때', badge: '워밍업 인사 ☕' },
-    { title: '도토리 하나 톡!', desc: '라이브룸에서 반가움의 건배를 건넬 때', badge: '감성 암호 🌰' },
+    { title: '혹시... 미니...?', desc: '가장 추천! 아바타 미니미로 처음 인사할 때', badge: '대표 시그니처 🏆' },
+    { title: '오늘 워밍하셨어요?', desc: '일상 루틴과 가벼운 수다 시작할 때', badge: '워밍업 인사 ☕' },
+    { title: '오늘도 반가워요!', desc: '미니룸에서 가벼운 반가움을 건넬 때', badge: '라임 인사 🌱' },
   ]
 };
 
@@ -114,89 +114,89 @@ export const ROOM_BACKGROUND_THEMES = [
   },
 ];
 
-// ---------------- 4. 룸 꾸미기 인테리어 소품 데이터 ----------------
+// ---------------- 4. 룸 꾸미기 디지털 인테리어 에셋 (2D 라운지 번들 연동) ----------------
 export const ROOM_INTERIOR_ITEMS = [
-  { id: 'item-rug-circle', name: '보들보들 핑크 러그', type: '인테리어', emoji: '🧶', cost: 150, desc: '바닥에 깔면 아늑함 200%' },
-  { id: 'item-turntable', name: '레트로 LP 턴테이블', type: '인테리어', emoji: '📻', cost: 250, desc: '잔잔한 BGM 감성 연출' },
-  { id: 'item-plant-pot', name: '몬스테라 대형 화분', type: '인테리어', emoji: '🪴', cost: 120, desc: '공간을 싱그럽게 만들어줘요' },
-  { id: 'item-mood-lamp', name: '달빛 감성 무드등', type: '인테리어', emoji: '💡', cost: 200, desc: '은은한 밤 분위기' },
-  { id: 'item-coffee-table', name: '원목 티테이블', type: '인테리어', emoji: '☕', cost: 180, desc: '커피 한 잔 놓기 좋은 테이블' },
+  { id: 'item-rug-circle', name: '보들보들 핑크 러그', type: '인테리어', emoji: '🧶', packId: 'digital-room-bundle', desc: '2D 미니 라운지 바닥용 디지털 러그 에셋' },
+  { id: 'item-turntable', name: '레트로 LP 턴테이블', type: '인테리어', emoji: '📻', packId: 'digital-room-bundle', desc: '레트로 라운지 분위기 디지털 오브젝트' },
+  { id: 'item-plant-pot', name: '몬스테라 대형 화분', type: '인테리어', emoji: '🪴', packId: 'digital-room-bundle', desc: '싱그러운 룸 연출용 플랜트 그래픽' },
+  { id: 'item-mood-lamp', name: '달빛 감성 무드등', type: '인테리어', emoji: '💡', packId: 'digital-room-bundle', desc: '은은한 야간 테마 무드등 에셋' },
+  { id: 'item-coffee-table', name: '원목 티테이블', type: '인테리어', emoji: '☕', packId: 'digital-room-bundle', desc: '티타임 라운지용 원목 테이블 에셋' },
 ];
 
-// ---------------- 5. 샘플 모임 데이터 ----------------
+// ---------------- 5. 샘플 라운지 미리보기 데이터 ----------------
 export const INITIAL_ROOMS = [
   {
     id: 'mom-1',
     category: '마미모임',
-    badge: '🍼 23년생 또래맘',
-    title: '23년생 또래맘 등원 후 모닝커피',
-    subtitle: '내일 오전 10:30 · 센트럴파크 근처 카페',
+    badge: '🍼 또래맘 라운지 (예시)',
+    title: '등원 후 모닝커피 · 온라인 수다 미리보기',
+    subtitle: '예시 라운지 · 오전 10:30 · 텍스트/음성 프리뷰',
     mode: '복합모드',
     theme: 'living-room',
     current: 3,
     max: 4,
-    noShowNote: '아이 컨디션 사유 2시간 전 무료 변경 가능',
+    noShowNote: '앱 화면 미리보기용 샘플 라운지 (실제 예약/결제 없음)',
     members: [
-      { id: 'm1', name: '민지맘', tag: '23년생맘', gender: 'female', hair: 'long-wave', outfit: 'dress-pink', accessory: 'coffee', x: 25, y: 40, speech: '혹시... 미니...?' },
+      { id: 'm1', name: '민지맘', tag: '예시아바타', gender: 'female', hair: 'long-wave', outfit: 'dress-pink', accessory: 'coffee', x: 25, y: 40, speech: '혹시... 미니...?' },
       { id: 'm2', name: '서연맘', tag: '커피수혈', gender: 'female', hair: 'bob-cut', outfit: 'knit-beige', accessory: 'glasses', x: 65, y: 36, speech: '네! 저 맞아요 ☕' },
-      { id: 'm3', name: '하은맘', tag: '등원완료', gender: 'female', hair: 'twintail', outfit: 'hoodie-lavender', accessory: null, x: 45, y: 65, speech: '오늘도 무사등원!' },
+      { id: 'm3', name: '하은맘', tag: '등원완료', gender: 'female', hair: 'twintail', outfit: 'hoodie-lavender', accessory: null, x: 45, y: 65, speech: '오늘도 좋은 하루!' },
     ],
   },
   {
     id: 'mom-2',
     category: '마미모임',
-    badge: '🌙 육퇴 후 수다',
-    title: '오늘 밤 9시 30분 · 육퇴 후 30분 음성 수다',
-    subtitle: '실시간 음성방 · 민낯/집콕 환영 · #비교금지',
+    badge: '🌙 육퇴 후 수다 (예시)',
+    title: '밤 9시 30분 · 30분 가벼운 음성 라운지 예시',
+    subtitle: '실시간 음성방 프리뷰 · 부담 없는 온라인 인사',
     mode: '음성수다',
     theme: 'moonlight-park',
     current: 4,
     max: 5,
-    noShowNote: '집에서 편하게 접속 · 갑작스런 육아 호출 양해',
+    noShowNote: '편안한 2D 아바타 기반 프리뷰 체험 공간',
     members: [
       { id: 'm4', name: '지우맘', tag: '육퇴완료', gender: 'female', hair: 'bun', outfit: 'pajama-star', accessory: 'crown', x: 25, y: 42, speech: '드디어 육퇴...' },
-      { id: 'm5', name: '유진맘', tag: '와인한잔', gender: 'female', hair: 'bob-cut', outfit: 'knit-beige', accessory: 'glasses', x: 70, y: 40, speech: '오늘 하루 길었네요' },
-      { id: 'm6', name: '다온맘', tag: '말동무필요', gender: 'female', hair: 'long-wave', outfit: 'dress-pink', accessory: 'coffee', x: 50, y: 68, speech: '반가워요 미니님들!' },
+      { id: 'm5', name: '유진맘', tag: '티타임', gender: 'female', hair: 'bob-cut', outfit: 'knit-beige', accessory: 'glasses', x: 70, y: 40, speech: '오늘 하루 길었네요' },
+      { id: 'm6', name: '다온맘', tag: '말동무', gender: 'female', hair: 'long-wave', outfit: 'dress-pink', accessory: 'coffee', x: 50, y: 68, speech: '반가워요 미니님들!' },
     ],
   },
   {
     id: 'routine-1',
     category: '동네루틴',
-    badge: '🏃 40분 루틴',
-    title: '퇴근 후 가벼운 40분 러닝 + 제로콜라',
-    subtitle: '오늘 저녁 19:30 · 달빛공원 트랙',
+    badge: '🏃 40분 루틴 (예시)',
+    title: '퇴근 후 가벼운 40분 산책 기록 공유',
+    subtitle: '예시 루틴방 · 저녁 19:30 · 디지털 체크리스트 연동',
     mode: '복합모드',
     theme: 'sunset-beach',
     current: 3,
     max: 5,
-    noShowNote: '비/미세먼지 시 자동 일정 조율',
+    noShowNote: '체크리스트 템플릿과 함께 활용하는 루틴 미리보기',
     members: [
-      { id: 'r1', name: '준호', tag: '초보러너', gender: 'male', hair: 'dandy', outfit: 'running-blue', accessory: 'cap', x: 28, y: 36, speech: '천천히 뛰어요!' },
-      { id: 'r2', name: '소영', tag: '제로콜라파', gender: 'female', hair: 'twintail', outfit: 'hoodie-lavender', accessory: 'cap', x: 68, y: 45, speech: '끝나고 콜라 건배!' },
+      { id: 'r1', name: '준호', tag: '초보러너', gender: 'male', hair: 'dandy', outfit: 'running-blue', accessory: 'cap', x: 28, y: 36, speech: '오늘도 가볍게!' },
+      { id: 'r2', name: '소영', tag: '산책메이트', gender: 'female', hair: 'twintail', outfit: 'hoodie-lavender', accessory: 'cap', x: 68, y: 45, speech: '목표 달성 응원해요!' },
     ],
   },
 ];
 
-// ---------------- 6. AI 질문 세트 ----------------
-export const AI_QUESTIONS = {
+// ---------------- 6. 큐레이션 대화 카드 덱 (정적 프롬프트 세트) ----------------
+export const CONVERSATION_PROMPTS = {
   마미모임: [
-    '오늘 육퇴 후 나에게 주고 싶은 보상 1위는 무엇인가요?',
-    '육아하면서 "이건 진짜 잘 샀다!" 싶은 꿀템 하나만 꼽는다면?',
-    '오늘 하루 중 가장 마음이 몽글몽글했던 순간은 언제였나요?',
+    '오늘 하루를 마무리하며 나에게 주고 싶은 소소한 휴식 1위는 무엇인가요?',
+    '최근 일상을 편하게 만들어준 나만의 생활 정리 팁이 있다면?',
+    '오늘 하루 중 가장 마음이 따뜻했던 순간은 언제였나요?',
   ],
   동네루틴: [
-    '오늘 하루 에너지가 가장 높았던 시간대와 가장 떨어졌던 시간대는?',
+    '오늘 하루 에너지가 가장 높았던 시간대와 가장 쉬고 싶었던 시간대는?',
     '요즘 내 일상을 가볍게 지켜주는 나만의 작은 습관이 있나요?',
-    '오늘 루틴 끝나고 가장 먹고 싶거나 하고 싶은 한 가지는?',
+    '오늘 루틴을 마치고 가장 듣고 싶은 음악이나 휴식 방법은?',
   ],
-  원데이: [
-    '수업 시작 전 3분 워밍업! 오늘 처음 해보는 분? 만들고 싶은 느낌은?',
-    '최근에 "아, 나 이런 취향도 있었네?" 하고 새로 알게 된 게 있나요?',
-    '오늘 완성한 결과물을 누구에게 제일 먼저 보여주고 싶나요?',
+  취미기록: [
+    '요즘 디지털 노트나 사이드 프로젝트로 기록해보고 싶은 주제가 있나요?',
+    '최근에 "아, 나 이런 취향도 있었네?" 하고 새로 발견한 관심사가 있나요?',
+    '이번 주에 가볍게 완성해보고 싶은 작은 창작 목표가 있다면?',
   ],
 };
 
-// ---------------- 7. 싸이월드 미니미 도트 스타일 착장 데이터 ----------------
+// ---------------- 7. 도트 미니미 아바타 커스터마이징 옵션 ----------------
 export const AVATAR_CUSTOMIZE_OPTIONS = {
   gender: [
     { id: 'female', name: '여성 미니미', icon: '👩‍🦰' },
@@ -215,30 +215,30 @@ export const AVATAR_CUSTOMIZE_OPTIONS = {
     { id: 'short-clean', name: '시원한 도트 숏컷', preview: '🧔' },
   ],
   femaleOutfits: [
-    { id: 'dress-pink', name: '러블리 핑크 원피스', preview: '👗', cost: 0, desc: '기본 단정한 도트 원피스' },
-    { id: 'knit-beige', name: '포근 베이지 니트', preview: '👚', cost: 150, desc: '카페 모임에 어울리는 포근룩' },
-    { id: 'hoodie-lavender', name: '라벤더 오버핏 후드', preview: '🧥', cost: 200, desc: '등원룩 & 집앞 산책 최적' },
-    { id: 'dress-floral', name: '플라워 롱 드레스', preview: '🌸', cost: 300, desc: '화사하고 단아한 분위기' },
+    { id: 'dress-pink', name: '러블리 핑크 원피스', preview: '👗', tier: '기본', desc: '기본 단정한 도트 원피스' },
+    { id: 'knit-beige', name: '포근 베이지 니트', preview: '👚', tier: '프리뷰·에셋팩', desc: '라운지 대화에 어울리는 포근룩' },
+    { id: 'hoodie-lavender', name: '라벤더 오버핏 후드', preview: '🧥', tier: '프리뷰·에셋팩', desc: '가벼운 산책 & 데일리 스타일' },
+    { id: 'dress-floral', name: '플라워 롱 드레스', preview: '🌸', tier: '프리뷰·에셋팩', desc: '화사하고 단아한 분위기' },
   ],
   maleOutfits: [
-    { id: 'hoodie-navy', name: '네이비 캐주얼 후드', preview: '🧥', cost: 0, desc: '편안하고 깔끔한 데일리룩' },
-    { id: 'running-blue', name: '스포티 러닝 트레이닝', preview: '🏃‍♂️', cost: 150, desc: '가벼운 운동과 산책에 굿' },
-    { id: 'trench-beige', name: '클래식 베이지 트렌치', preview: '👔', cost: 250, desc: '차분하고 댄디한 느낌' },
-    { id: 'shirt-white', name: '린넨 화이트 셔츠', preview: '👕', cost: 200, desc: '시원하고 청량한 감성' },
+    { id: 'hoodie-navy', name: '네이비 캐주얼 후드', preview: '🧥', tier: '기본', desc: '편안하고 깔끔한 데일리룩' },
+    { id: 'running-blue', name: '스포티 러닝 트레이닝', preview: '🏃‍♂️', tier: '프리뷰·에셋팩', desc: '가벼운 운동과 산책에 굿' },
+    { id: 'trench-beige', name: '클래식 베이지 트렌치', preview: '👔', tier: '프리뷰·에셋팩', desc: '차분하고 댄디한 느낌' },
+    { id: 'shirt-white', name: '린넨 화이트 셔츠', preview: '👕', tier: '프리뷰·에셋팩', desc: '시원하고 청량한 감성' },
   ],
   accessories: [
-    { id: 'acc-none', name: '선택 안함', preview: '❌', cost: 0 },
-    { id: 'coffee', name: '손에 든 아이스 아아', preview: '☕', cost: 150, desc: '여유로운 커피 타임' },
-    { id: 'glasses', name: '도트 스마트 안경', preview: '👓', cost: 100, desc: '지적이고 부드러운 인상' },
-    { id: 'crown', name: '골드 육퇴 왕관', preview: '👑', cost: 250, desc: '오늘 하루 최고였던 나에게' },
-    { id: 'cap', name: '스트릿 볼캡', preview: '🧢', cost: 120, desc: '민낯도 스타일리시하게' },
-    { id: 'beret', name: '예술가 베레모', preview: '🎨', cost: 180, desc: '원데이 클래스 느낌 충만' },
+    { id: 'acc-none', name: '선택 안함', preview: '❌', tier: '기본' },
+    { id: 'coffee', name: '손에 든 아이스 아아', preview: '☕', tier: '프리뷰·에셋팩', desc: '여유로운 커피 타임 소품' },
+    { id: 'glasses', name: '도트 스마트 안경', preview: '👓', tier: '프리뷰·에셋팩', desc: '지적이고 부드러운 인상' },
+    { id: 'crown', name: '골드 휴식 왕관', preview: '👑', tier: '프리뷰·에셋팩', desc: '오늘 하루 수고한 나를 위한 아이콘' },
+    { id: 'cap', name: '스트릿 볼캡', preview: '🧢', tier: '프리뷰·에셋팩', desc: '캐주얼한 포인트 볼캡' },
+    { id: 'beret', name: '아티스트 베레모', preview: '🎨', tier: '프리뷰·에셋팩', desc: '크리에이터 감성 베레모' },
   ],
   effects: [
-    { id: 'eff-none', name: '이펙트 없음', preview: '❌', cost: 0 },
-    { id: 'sparkle', name: '반짝 오라', preview: '✨', cost: 200, desc: '미니미 주변에 은은한 별빛' },
-    { id: 'fire', name: '텐션 불꽃', preview: '🔥', cost: 250, desc: '오늘 기운 솟아나는 날' },
-    { id: 'hearts', name: '하트 퐁퐁', preview: '💖', cost: 200, desc: '사랑스럽고 따뜻한 기운' },
+    { id: 'eff-none', name: '이펙트 없음', preview: '❌', tier: '기본' },
+    { id: 'sparkle', name: '반짝 오라', preview: '✨', tier: '프리뷰·에셋팩', desc: '미니미 주변에 은은한 별빛' },
+    { id: 'fire', name: '텐션 불꽃', preview: '🔥', tier: '프리뷰·에셋팩', desc: '오늘 기운 솟아나는 날' },
+    { id: 'hearts', name: '하트 퐁퐁', preview: '💖', tier: '프리뷰·에셋팩', desc: '사랑스럽고 따뜻한 기운' },
   ],
 };
 
@@ -365,9 +365,9 @@ export const INITIAL_CHAT_ROOMS = [
   },
   {
     id: 'chat-3',
-    title: '🎨 주말 도예/키링 원데이 준비방',
-    category: '원데이',
-    lastMessage: '앞치마는 공방에 준비되어 있습니다 :)',
+    title: '🎨 주말 디지털 드로잉·취미 기록방 (예시)',
+    category: '취미기록',
+    lastMessage: '오늘의 아바타 커스텀 템플릿 공유합니다 :)',
     lastTime: '어제',
     unread: 0,
     membersCount: 6,
@@ -380,7 +380,7 @@ export const INITIAL_LETTERS = [
     from: '민지맘',
     district: '연수구',
     title: '혹시... 미니님이세요? 😊 반가웠어요!',
-    content: '아까 라이브룸에서 나눈 이야기 공감이 정말 많이 되었어요. 혹시 다음 주 오전에 카페 번개 가실 때 저도 같이 가도 될까요? :)',
+    content: '아까 라이브룸에서 나눈 이야기 공감이 정말 많이 되었어요. 다음에도 온라인 미니룸에서 반갑게 인사해요 :)',
     time: '30분 전',
     read: false,
   },
@@ -388,25 +388,25 @@ export const INITIAL_LETTERS = [
     id: 'letter-2',
     from: '서연맘',
     district: '검단구',
-    title: '소금빵 맛집 정보 여쭤봅니다!',
-    content: '게시판에 올려주신 소금빵집 위치가 어디 쪽 맞나요? 내일 가보려고요!',
+    title: '산책 코스 체크리스트 참고했어요!',
+    content: '동네생활 가이드에 있던 산책 동선 체크리스트 덕분에 코스를 편하게 정리해봤어요!',
     time: '2시간 전',
     read: true,
   },
 ];
 
 export const ONBOARDING_MOMENTS = [
-  { id: 'm1', label: '🍼 육퇴 후·등원 후 가볍게 수다 떨고 싶어요', defaultCat: '마미모임' },
-  { id: 'm2', label: '🏃 퇴근 후·주말에 동네 루틴을 만들고 싶어요', defaultCat: '동네루틴' },
-  { id: 'm3', label: '🎨 주말에 새로운 원데이 클래스를 해보고 싶어요', defaultCat: '원데이' },
-  { id: 'm4', label: '🎙️ 얼굴 부담 없이 아바타 음성방부터 놀아볼래요', defaultCat: '전체' },
+  { id: 'm1', label: '🍼 육퇴 후·등원 후 가볍게 온라인 수다 떨고 싶어요', defaultCat: '마미모임' },
+  { id: 'm2', label: '🏃 퇴근 후·주말에 산책/생활 루틴을 기록하고 싶어요', defaultCat: '동네루틴' },
+  { id: 'm3', label: '🎨 도트 아바타·미니룸 디지털 에셋을 꾸며보고 싶어요', defaultCat: '취미기록' },
+  { id: 'm4', label: '🎙️ 얼굴 부담 없이 아바타 미니룸부터 체험해볼래요', defaultCat: '전체' },
 ];
 
 export const ONBOARDING_PEOPLE = [
   { id: '또래 육아맘', label: '또래 육아맘', emoji: '🍼' },
-  { id: '동네 카페친구', label: '동네 카페친구', emoji: '☕' },
+  { id: '동네 카페친구', label: '티타임 토크', emoji: '☕' },
   { id: '러닝·산책 메이트', label: '러닝·산책', emoji: '🏃' },
   { id: '조용한 루틴러', label: '조용한 루틴', emoji: '📚' },
-  { id: '금손 원데이러', label: '원데이 클래스', emoji: '🎨' },
+  { id: '디지털 크리에이터', label: '취미·창작', emoji: '🎨' },
   { id: '밤 수다 메이트', label: '밤 수다', emoji: '🌙' },
 ];

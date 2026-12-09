@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronLeft, MapPin, Sparkles } from 'lucide-react';
 import { ONBOARDING_MOMENTS, ONBOARDING_PEOPLE, REGIONS } from '../constants/data';
+import WelcomeLanding from './WelcomeLanding';
 
 export default function Onboarding({
   obStep,
@@ -13,10 +14,16 @@ export default function Onboarding({
   setSelectedCity,
   selectedDistrict,
   setSelectedDistrict,
+  showWelcome,
+  onStartSurvey,
   onFinish,
   onSkip,
 }) {
   const currentDistricts = REGIONS[selectedCity] || [];
+
+  if (showWelcome) {
+    return <WelcomeLanding onStart={onStartSurvey} onSkip={onSkip} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F6F7FB] flex justify-center font-sans">

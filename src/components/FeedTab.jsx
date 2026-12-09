@@ -2,13 +2,11 @@ import React, { useState, useRef } from 'react';
 import {
   Heart,
   MessageCircle,
-  Send,
   Plus,
   X,
   Camera,
   Share2,
   Bookmark,
-  Sparkles,
 } from 'lucide-react';
 import AvatarRenderer from './AvatarRenderer';
 import ShareDialog from './ShareDialog';
@@ -74,6 +72,7 @@ export default function FeedTab({
       likes: 1,
       userLiked: true,
       commentsCount: 0,
+      comments: [],
       createdAt: '방금',
       tags: tags.length > 0 ? tags : ['동네일상', '미니로그'],
     };
@@ -102,6 +101,26 @@ export default function FeedTab({
     );
   };
 
+  const handleAddComment = (event, feed) => {
+    event.preventDefault();
+    const text = commentText.trim();
+    if (!text) return;
+
+    const comment = {
+      id: `comment-${Date.now()}`,
+      author: myAvatar.name || '익명',
+      text,
+      createdAt: '방금',
+    };
+
+    setFeeds((prev) => prev.map((item) => {
+      if (item.id !== feed.id) return item;
+      const comments = [...(item.comments || []), comment];
+      return { ...item, comments, commentsCount: comments.length };
+    }));
+    setCommentText('');
+  };
+
   // 사진 더블 탭 시 큰 하트 애니메이션
   const handleDoubleTap = (feedId) => {
     handleToggleLike(feedId);
@@ -125,6 +144,10 @@ export default function FeedTab({
           <Camera className="w-3.5 h-3.5" /> 피드 올리기
         </button>
       </div>
+
+      <p className="text-[10px] leading-relaxed text-stone-400">
+        예시 피드입니다. 작성한 글과 댓글은 이 브라우저에서만 보이며 새로고침하면 초기화됩니다.
+      </p>
 
       {/* 인스타형 세로 슬라이드 피드 리스트 */}
       <div className="space-y-6">
@@ -208,7 +231,7 @@ export default function FeedTab({
                   <button
                     type="button"
                     onClick={() => setShareFeed(feed)}
-                    aria-label={`${feed.author.name} post share`}
+                    aria-label={`${feed.author.name} 게시물 공유`}
                     className="p-1 cursor-pointer text-stone-700 hover:text-stone-900"
                   >
                     <Share2 className="w-5 h-5" />
@@ -246,41 +269,40 @@ export default function FeedTab({
                 }
                 className="text-[11px] text-stone-400 font-medium cursor-pointer"
               >
-                댓글 {feed.commentsCount}개 모두 보기...
+                댓글 {(feed.comments || []).length}개 모두 보기...
               </button>
 
-              {/* 댓글 펼침 영역 */}
+              {/* 댓글 목록과 입력 */}
               {commentOpenId === feed.id && (
-                <div className="pt-2 border-t border-stone-100 space-y-2">
-                  <div className="text-[11px] text-stone-600 bg-stone-50 p-2.5 rounded-xl">
-                    <span className="font-bold">하은맘:</span> 피드 사진 감성 너무 좋아요! 다음 주에 같이 가요 ☕
+                <div className="pt-3 border-t border-stone-100 space-y-3">
+                  <div className="space-y-2">
+                    {(feed.comments || []).map((comment) => (
+                      <p key={comment.id} className="text-xs text-stone-700 leading-relaxed break-words">
+                        <span className="font-bold mr-1.5">{comment.author}</span>
+                        {comment.text}
+                      </p>
+                    ))}
+                    {(feed.comments || []).length === 0 && (
+                      <p className="text-xs text-stone-400">첫 댓글을 남겨보세요.</p>
+                    )}
                   </div>
-                  <div className="flex gap-2">
+                  <form onSubmit={(event) => handleAddComment(event, feed)} className="flex gap-2">
                     <input
                       type="text"
-                      placeholder="댓글 달기..."
                       value={commentText}
-                      onChange={(e) => setCommentText(e.target.value)}
-                      className="flex-1 px-3 py-1.5 rounded-xl bg-stone-100 text-xs focus:outline-none focus:ring-1 focus:ring-[#FF6B57]"
+                      onChange={(event) => setCommentText(event.target.value)}
+                      placeholder="댓글 달기..."
+                      aria-label="댓글 내용"
+                      className="min-w-0 flex-1 px-3 py-2 rounded-xl bg-stone-100 text-xs focus:outline-none focus:ring-1 focus:ring-[#FF6B57]"
                     />
                     <button
-                      type="button"
-                      onClick={() => {
-                        if (!commentText.trim()) return;
-                        setFeeds((prev) =>
-                          prev.map((f) =>
-                            f.id === feed.id
-                              ? { ...f, commentsCount: f.commentsCount + 1 }
-                              : f
-                          )
-                        );
-                        setCommentText('');
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-[#FF6B57] text-white text-xs font-bold cursor-pointer"
+                      type="submit"
+                      disabled={!commentText.trim()}
+                      className="px-3 py-2 rounded-xl bg-[#FF6B57] text-white text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       게시
                     </button>
-                  </div>
+                  </form>
                 </div>
               )}
             </div>
@@ -288,16 +310,16 @@ export default function FeedTab({
         ))}
       </div>
 
-      {/* 새 피드 올리기 모달 */}
       {shareFeed && (
         <ShareDialog
-          title={`${shareFeed.author.name} post`}
+          title={`${shareFeed.author.name}님의 동네 피드`}
           text={`${shareFeed.content} — 동네 워밍업에서 보기`}
           url={window.location.href}
           onClose={() => setShareFeed(null)}
         />
       )}
 
+      {/* 새 피드 올리기 모달 */}
       {showUploadModal && (
         <div className="fixed inset-0 z-60 bg-black/50 backdrop-blur-xs flex items-end justify-center">
           <form

@@ -1,18 +1,14 @@
-import React, { useState } from 'react';
+import React, { lazy, useState } from 'react';
 import {
   MapPin,
-  Coins,
-  Bell,
+  ShoppingBag,
   Home,
   Compass,
   BookOpen,
   Mic,
   MessageCircle,
   Sparkles,
-  User,
   X,
-  Heart,
-  Send,
   KeyRound,
   LogIn,
   LogOut,
@@ -24,25 +20,28 @@ import {
   INITIAL_POSTS,
   INITIAL_FEEDS,
 } from './constants/data';
+import { POLAR_CONFIG } from './constants/polarConfig';
 
 import Onboarding from './components/Onboarding';
-import LiveRoom from './components/LiveRoom';
-import HomeFeed from './components/HomeFeed';
-import FeedTab from './components/FeedTab';
-import CommunityBoard from './components/CommunityBoard';
-import ChatTab from './components/ChatTab';
-import AvatarStore from './components/AvatarStore';
-import MySettings from './components/MySettings';
-import RoomDetailModal from './components/RoomDetailModal';
-import CreateRoomModal from './components/CreateRoomModal';
-import CatchphraseModal from './components/CatchphraseModal';
-import AuthModal from './components/AuthModal';
 import AvatarRenderer from './components/AvatarRenderer';
-import PartnerInquiryModal from './components/PartnerInquiryModal';
+
+const LiveRoom = lazy(() => import('./components/LiveRoom'));
+const HomeFeed = lazy(() => import('./components/HomeFeed'));
+const FeedTab = lazy(() => import('./components/FeedTab'));
+const CommunityBoard = lazy(() => import('./components/CommunityBoard'));
+const ChatTab = lazy(() => import('./components/ChatTab'));
+const AvatarStore = lazy(() => import('./components/AvatarStore'));
+const MySettings = lazy(() => import('./components/MySettings'));
+const RoomDetailModal = lazy(() => import('./components/RoomDetailModal'));
+const CreateRoomModal = lazy(() => import('./components/CreateRoomModal'));
+const CatchphraseModal = lazy(() => import('./components/CatchphraseModal'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const PartnerInquiryModal = lazy(() => import('./components/PartnerInquiryModal'));
 
 export default function App() {
   // 1. 온보딩 상태 (사용자 지정 행정구역: 인천광역시 연수구 기본)
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(true);
   const [obStep, setObStep] = useState(1);
   const [selectedMoment, setSelectedMoment] = useState('');
   const [selectedPeople, setSelectedPeople] = useState([]);
@@ -74,8 +73,7 @@ export default function App() {
   // 6. 활성 라이브룸 방
   const [activeRoom, setActiveRoom] = useState(INITIAL_ROOMS[0]);
 
-  // 7. 내 싸이월드 도트 아바타 & 캐시
-  const [cash, setCash] = useState(1200);
+  // 7. 내 도트 아바타 상태 (브라우저 미리보기 전용, 가상 캐시 잔액 미사용)
   const [myAvatar, setMyAvatar] = useState({
     name: '나(현진)',
     gender: 'female',
@@ -119,14 +117,14 @@ export default function App() {
           ? '🍼 새 마미방'
           : category === '동네루틴'
           ? '🏃 새 루틴방'
-          : '🎨 원데이방',
+          : '🎨 새 취미방',
       title,
-      subtitle: `${selectedCity} ${selectedDistrict} · 방장 개설 · ${mode}`,
+      subtitle: `${selectedCity} ${selectedDistrict} · 프리뷰 라운지 · ${mode}`,
       mode,
       theme: theme || 'living-room',
       current: 1,
       max: 5,
-      noShowNote: '방장 모드 전환 지원 · 부담 없는 참여',
+      noShowNote: '앱 화면 미리보기용 샘플 라운지 (실제 예약/결제 없음)',
       members: [],
     };
     setRooms((prev) => [created, ...prev]);
@@ -154,6 +152,8 @@ export default function App() {
         setSelectedCity={setSelectedCity}
         selectedDistrict={selectedDistrict}
         setSelectedDistrict={setSelectedDistrict}
+        showWelcome={showWelcome}
+        onStartSurvey={() => setShowWelcome(false)}
         onFinish={handleFinishOnboarding}
         onSkip={() => {
           setShowOnboarding(false);
@@ -170,8 +170,6 @@ export default function App() {
         activeRoom={activeRoom}
         myAvatar={myAvatar}
         setMyAvatar={setMyAvatar}
-        cash={cash}
-        setCash={setCash}
         onExit={() => setActiveTab('home')}
       />
     );
@@ -219,14 +217,14 @@ export default function App() {
               <span>암호🔑</span>
             </button>
 
-            {/* 캐시 충전 뱃지 */}
+            {/* 디지털 에셋 & SaaS 스토어 바로가기 */}
             <button
               type="button"
               onClick={() => setActiveTab('avatar')}
-              className="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors border border-amber-200"
+              className="px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-[#6B2896] text-[10px] font-black flex items-center gap-1 cursor-pointer transition-colors border border-purple-200"
             >
-              <Coins className="w-3.5 h-3.5 text-amber-500" />
-              <span>{cash.toLocaleString()}</span>
+              <ShoppingBag className="w-3 h-3 text-[#6B2896]" />
+              <span>스토어</span>
             </button>
 
             {/* 우측 상단 로그인 / 회원가입 버튼 */}
@@ -269,7 +267,7 @@ export default function App() {
 
         {/* 탭별 본문 */}
         <main className="flex-1 p-4 pb-24 space-y-5 overflow-y-auto">
-          {/* 1. 홈 피드 (모임 피드 + 하단 인기글) */}
+          {/* 1. 홈 피드 (모임 피드 + 하단 인기글 + 디지털 스토어) */}
           {activeTab === 'home' && (
             <HomeFeed
               selectedDistrict={selectedDistrict}
@@ -281,9 +279,13 @@ export default function App() {
               onSelectRoomDetail={setSelectedRoomDetail}
               onEnterRoom={enterRoom}
               onOpenCreateModal={() => setShowCreateModal(true)}
-              onSelectPostDetail={setSelectedPostDetail}
+              onSelectPostDetail={(post) => {
+                setSelectedPostDetail(post);
+                setActiveTab('board');
+              }}
               onGoToBoardTab={() => setActiveTab('board')}
               onOpenPartnerInquiry={() => setShowPartnerInquiry(true)}
+              onOpenDigitalStore={() => setActiveTab('avatar')}
             />
           )}
 
@@ -305,6 +307,8 @@ export default function App() {
               setPosts={setPosts}
               myAvatar={myAvatar}
               selectedDistrict={selectedDistrict}
+              externalSelectedPost={selectedPostDetail}
+              onCloseExternalPost={setSelectedPostDetail}
             />
           )}
 
@@ -316,40 +320,68 @@ export default function App() {
             />
           )}
 
-          {/* 5. 내 아바타 & 결제 상점 (착장 + 룸인테리어 + 캐시 충전 결제) */}
+          {/* 5. 디지털 스튜디오 & Polar 공식 스토어 */}
           {activeTab === 'avatar' && (
             <AvatarStore
               myAvatar={myAvatar}
               setMyAvatar={setMyAvatar}
-              cash={cash}
-              setCash={setCash}
             />
           )}
         </main>
 
+        <footer className="border-t border-purple-100 bg-white px-4 py-4 pb-24 text-center text-[10px] leading-relaxed text-stone-500">
+          <nav aria-label="사이트 정보" className="flex flex-wrap justify-center gap-x-3 gap-y-1.5">
+            <a className="hover:text-[#6B2896] hover:underline" href="/">사이트 홈</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/guides/">생활 가이드</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/faq">자주 묻는 질문</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/about">서비스 소개</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/contact">문의</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/community-guidelines">커뮤니티 운영 원칙</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/privacy">개인정보처리방침</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/terms">이용약관</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/refund">환불 정책</a>
+            <a className="hover:text-[#6B2896] hover:underline" href="/acceptable-use">Polar AUP 준수</a>
+          </nav>
+          <p className="mt-2">
+            © 2026 동네 워밍업 · 만 {POLAR_CONFIG.minimumAge}세 이상 전용 · Merchant of Record: {POLAR_CONFIG.merchantOfRecord}
+          </p>
+          <p className="mt-0.5">
+            지원 문의:{' '}
+            <a className="text-[#6B2896] underline" href={`mailto:${POLAR_CONFIG.supportEmail}`}>
+              {POLAR_CONFIG.supportEmail}
+            </a>
+          </p>
+        </footer>
+
         {/* 로그인 / 회원가입 모달 (구글, 카톡, 이메일) */}
-        <AuthModal
-          isOpen={showAuthModal}
-          onClose={() => setShowAuthModal(false)}
-          onLoginSuccess={handleLoginSuccess}
-        />
+        {showAuthModal && (
+          <AuthModal
+            isOpen={showAuthModal}
+            onClose={() => setShowAuthModal(false)}
+            onLoginSuccess={handleLoginSuccess}
+          />
+        )}
 
         {showPartnerInquiry && (
           <PartnerInquiryModal onClose={() => setShowPartnerInquiry(false)} />
         )}
 
         {/* 만남의 암호 모달 */}
-        <CatchphraseModal
-          isOpen={showCatchphraseModal}
-          onClose={() => setShowCatchphraseModal(false)}
-        />
+        {showCatchphraseModal && (
+          <CatchphraseModal
+            isOpen={showCatchphraseModal}
+            onClose={() => setShowCatchphraseModal(false)}
+          />
+        )}
 
         {/* 모임 상세 모달 */}
-        <RoomDetailModal
-          room={selectedRoomDetail}
-          onClose={() => setSelectedRoomDetail(null)}
-          onEnter={enterRoom}
-        />
+        {selectedRoomDetail && (
+          <RoomDetailModal
+            room={selectedRoomDetail}
+            onClose={() => setSelectedRoomDetail(null)}
+            onEnter={enterRoom}
+          />
+        )}
 
         {/* 방 개설 모달 */}
         {showCreateModal && (
@@ -382,6 +414,7 @@ export default function App() {
                 onResetOnboarding={() => {
                   setShowMySettingsModal(false);
                   setObStep(1);
+                  setShowWelcome(true);
                   setShowOnboarding(true);
                 }}
               />
@@ -447,7 +480,7 @@ export default function App() {
             <MessageCircle className="w-4 h-4 mb-0.5" /> 채팅·쪽지
           </button>
 
-          {/* 6. 아바타 & 상점 */}
+          {/* 6. 스토어 & 아바타 */}
           <button
             type="button"
             onClick={() => setActiveTab('avatar')}
@@ -455,7 +488,7 @@ export default function App() {
               activeTab === 'avatar' ? 'text-[#6B2896]' : 'text-stone-400 hover:text-stone-600'
             }`}
           >
-            <Sparkles className="w-4 h-4 mb-0.5" /> 아바타
+            <Sparkles className="w-4 h-4 mb-0.5" /> 스토어
           </button>
         </nav>
       </div>

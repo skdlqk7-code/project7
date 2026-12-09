@@ -86,7 +86,7 @@ export default function ChatTab({ myAvatar, selectedDistrict }) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-stone-900">채팅 & 모임톡</h2>
-          <p className="text-xs text-stone-500">{selectedDistrict} 참여자 실시간 대화</p>
+          <p className="text-xs text-stone-500">채팅 화면 미리보기</p>
         </div>
 
         {/* 우측 상단 쪽지 버튼 */}
@@ -104,6 +104,10 @@ export default function ChatTab({ myAvatar, selectedDistrict }) {
           )}
         </button>
       </div>
+
+      <p className="text-[10px] leading-relaxed text-stone-400">
+        예시 대화입니다. 작성한 메시지와 쪽지는 다른 사람에게 전송되지 않으며 새로고침하면 초기화됩니다.
+      </p>
 
       {sendSuccessMsg && (
         <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center animate-fade-in">

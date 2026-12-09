@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Handshake, LoaderCircle, Send, X } from 'lucide-react';
+import { CheckCircle2, LifeBuoy, LoaderCircle, Send, X } from 'lucide-react';
+import { POLAR_CONFIG } from '../constants/polarConfig';
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xjywlzge';
 
@@ -43,7 +44,7 @@ export default function PartnerInquiryModal({ onClose }) {
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#00D084]/20 blur-2xl" />
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-emerald-100">
-              <Handshake className="h-3.5 w-3.5" /> Local Partnership
+              <LifeBuoy className="h-3.5 w-3.5" /> Digital Product Support
             </div>
             <button
               type="button"
@@ -57,17 +58,17 @@ export default function PartnerInquiryModal({ onClose }) {
 
           <div className="relative mt-5">
             <h2 id="partner-inquiry-title" className="text-xl font-black tracking-tight">
-              동네의 좋은 연결,<br />함께 만들어요
+              디지털 에셋 · SaaS<br />고객 지원 문의
             </h2>
             <p className="mt-2 max-w-[330px] text-xs leading-relaxed text-purple-100">
-              브랜드 협업, 지역 이벤트, 콘텐츠 제안을 들려주세요. 따뜻한 동네 연결을 함께 만들게요.
+              디지털 파일 다운로드, SaaS 라이선스 키, Polar 결제·환불 및 콘텐츠 오류 문의를 접수합니다.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5">
-          <input type="hidden" name="_subject" value="동네 워밍업 제휴 문의" />
-          <input type="hidden" name="source" value="Project 7 제휴 문의 폼" />
+          <input type="hidden" name="_subject" value="동네 워밍업 디지털 스토어 고객 지원 문의" />
+          <input type="hidden" name="source" value="디지털 스토어 지원 문의 폼" />
           <input
             type="text"
             name="_gotcha"
@@ -78,23 +79,23 @@ export default function PartnerInquiryModal({ onClose }) {
           />
 
           <div>
-            <label htmlFor="partner-type" className="mb-1.5 block text-xs font-bold text-stone-700">어떤 제휴를 생각하고 계세요?</label>
+            <label htmlFor="partner-type" className="mb-1.5 block text-xs font-bold text-stone-700">문의 유형</label>
             <select id="partner-type" name="inquiry_type" required defaultValue="" className={fieldClassName}>
-              <option value="" disabled>제휴 유형을 선택해 주세요</option>
-              <option value="브랜드·제품 협업">브랜드·제품 협업</option>
-              <option value="동네 이벤트·공간">동네 이벤트·공간</option>
-              <option value="콘텐츠·광고 제안">콘텐츠·광고 제안</option>
-              <option value="기타">기타 제안</option>
+              <option value="" disabled>문의 유형을 선택해 주세요</option>
+              <option value="디지털 에셋·템플릿 다운로드 문의">디지털 에셋·템플릿 다운로드 문의</option>
+              <option value="SaaS Pro 라이선스 키·구독 문의">SaaS Pro 라이선스 키·구독 문의</option>
+              <option value="Polar 결제·영수증·환불 지원">Polar 결제·영수증·환불 지원</option>
+              <option value="콘텐츠 오류·기술 지원">콘텐츠 오류·기술 지원</option>
             </select>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="partner-organization" className="mb-1.5 block text-xs font-bold text-stone-700">브랜드·회사명</label>
-              <input id="partner-organization" name="organization" required maxLength={120} className={fieldClassName} placeholder="예: 동네상점" />
+              <label htmlFor="partner-organization" className="mb-1.5 block text-xs font-bold text-stone-700">주문번호 또는 소속 <span className="font-normal text-stone-400">선택</span></label>
+              <input id="partner-organization" name="organization" maxLength={120} className={fieldClassName} placeholder="예: Polar 주문 ID" />
             </div>
             <div>
-              <label htmlFor="partner-name" className="mb-1.5 block text-xs font-bold text-stone-700">담당자명</label>
+              <label htmlFor="partner-name" className="mb-1.5 block text-xs font-bold text-stone-700">이름 또는 닉네임</label>
               <input id="partner-name" name="name" required maxLength={80} className={fieldClassName} placeholder="성함을 입력해 주세요" />
             </div>
           </div>
@@ -142,9 +143,11 @@ export default function PartnerInquiryModal({ onClose }) {
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6B2896] px-4 py-3.5 text-sm font-extrabold text-white shadow-md shadow-purple-900/10 transition hover:bg-[#521c75] disabled:cursor-wait disabled:opacity-70"
           >
             {status === 'sending' ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            {status === 'sending' ? '문의 보내는 중…' : '제휴 문의 보내기'}
+            {status === 'sending' ? '문의 보내는 중…' : '지원 문의 보내기'}
           </button>
-          <p className="text-center text-[10px] leading-relaxed text-stone-400">보내주신 내용을 확인한 뒤 입력하신 이메일로 답변드릴게요.</p>
+          <p className="text-center text-[10px] leading-relaxed text-stone-400">
+            공식 지원 이메일({POLAR_CONFIG.supportEmail}) 또는 입력하신 이메일로 답변드립니다.
+          </p>
         </form>
       </section>
     </div>

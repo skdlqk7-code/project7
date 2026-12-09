@@ -54,7 +54,7 @@ export default function CreateRoomModal({
         <div>
           <label className="text-xs font-semibold text-stone-600 block mb-1">카테고리</label>
           <div className="grid grid-cols-3 gap-2">
-            {['마미모임', '동네루틴', '원데이'].map((c) => (
+            {['마미모임', '동네루틴', '취미기록'].map((c) => (
               <button
                 type="button"
                 key={c}

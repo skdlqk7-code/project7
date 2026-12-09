@@ -12,7 +12,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
   // 카카오 로그인 시뮬레이션
   const handleKakaoLogin = () => {
-    setLoginToast('카카오 계정으로 간편 로그인되었습니다! 💛');
+    setLoginToast('로그인 화면 미리보기입니다. 실제 카카오 인증은 연결되어 있지 않습니다.');
     setTimeout(() => {
       onLoginSuccess({
         id: 'user-kakao',
@@ -26,7 +26,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
   // 구글 로그인 시뮬레이션
   const handleGoogleLogin = () => {
-    setLoginToast('Google 계정으로 로그인되었습니다! 🌐');
+    setLoginToast('로그인 화면 미리보기입니다. 실제 Google 인증은 연결되어 있지 않습니다.');
     setTimeout(() => {
       onLoginSuccess({
         id: 'user-google',
@@ -45,9 +45,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
     const userName = isRegisterMode ? (nickname.trim() || '새내기미니') : '현진';
     setLoginToast(
-      isRegisterMode
-        ? `🎉 환영합니다! ${userName}님 회원가입이 완료되었습니다.`
-        : `👋 어서오세요, ${userName}님 로그인되었습니다!`
+      '체험용 화면입니다. 실제 계정은 생성되거나 인증되지 않습니다.'
     );
 
     setTimeout(() => {
@@ -81,7 +79,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             {isRegisterMode ? '동네 미니미 가입하기' : '간편 로그인'}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
-            우리 동네 워밍업 & 라이브 미니룸에 오신 것을 환영해요!
+            로그인 흐름 미리보기 · 실제 계정 인증은 제공하지 않습니다.
           </p>
         </div>
 
@@ -101,7 +99,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 className="w-full py-3 rounded-2xl bg-[#FEE500] hover:bg-[#FDD835] text-[#3C1E1E] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
               >
                 <span className="font-black text-sm">💬</span>
-                <span>카카오로 3초 만에 시작하기</span>
+                <span>카카오 로그인 화면 미리보기</span>
               </button>
 
               {/* 2. 구글 로그인 */}
@@ -128,7 +126,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                   />
                 </svg>
-                <span>Google 계정으로 계속하기</span>
+                <span>Google 로그인 화면 미리보기</span>
               </button>
             </div>
 
@@ -178,7 +176,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
               <div>
                 <label className="text-[11px] font-semibold text-stone-600 block mb-1">
-                  비밀번호
+                    체험용 비밀번호
                 </label>
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5" />
@@ -187,7 +185,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="비밀번호 입력"
+                  placeholder="실제 비밀번호를 입력하지 마세요"
                     className="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-1 focus:ring-[#FF6B57]"
                   />
                 </div>
