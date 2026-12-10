@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { PolarEmbedCheckout } from '@polar-sh/checkout/embed';
 import AvatarRenderer from './AvatarRenderer';
 import { AVATAR_CUSTOMIZE_OPTIONS, ROOM_INTERIOR_ITEMS } from '../constants/data';
 import {
@@ -27,7 +26,6 @@ export default function AvatarStore({
   myAvatar,
   setMyAvatar,
   initialTab = 'store',
-  onCheckoutSuccess,
 }) {
   // 'store' | 'gender' | 'hair' | 'outfit' | 'acc' | 'interior'
   const [activeCategory, setActiveCategory] = useState(initialTab);
@@ -81,22 +79,8 @@ export default function AvatarStore({
     setCheckoutNotice('');
   };
 
-  const openPolarOverlayOrRedirect = async (checkoutUrl, checkoutId) => {
-    try {
-      const embed = await PolarEmbedCheckout.create(checkoutUrl, { theme: 'light' });
-      embed.addEventListener('success', (event) => {
-        if (event.detail?.redirect && event.detail?.successURL) {
-          window.location.assign(event.detail.successURL);
-          return;
-        }
-        if (checkoutId) {
-          onCheckoutSuccess?.(checkoutId);
-        }
-      });
-      setSelectedProduct(null);
-    } catch {
-      window.location.assign(checkoutUrl);
-    }
+  const openPolarCheckout = (checkoutUrl) => {
+    window.location.assign(checkoutUrl);
   };
 
   const handleProceedToPolar = async (e) => {
@@ -108,7 +92,7 @@ export default function AvatarStore({
     if (isValidPolarCheckoutUrl(selectedProduct.checkoutUrl)) {
       setIsCreatingCheckout(true);
       try {
-        await openPolarOverlayOrRedirect(selectedProduct.checkoutUrl, null);
+        openPolarCheckout(selectedProduct.checkoutUrl);
       } finally {
         setIsCreatingCheckout(false);
       }
@@ -122,7 +106,7 @@ export default function AvatarStore({
           productId: selectedProduct.polarProductId,
           customerEmail: customerEmail.trim(),
         });
-        await openPolarOverlayOrRedirect(session.url, session.checkoutId);
+        openPolarCheckout(session.url);
       } catch (err) {
         setCheckoutNotice(
           err?.message ||

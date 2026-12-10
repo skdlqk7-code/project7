@@ -359,7 +359,6 @@ export default function App() {
             <AvatarStore
               myAvatar={myAvatar}
               setMyAvatar={setMyAvatar}
-              onCheckoutSuccess={verifyCheckout}
             />
           )}
         </main>
