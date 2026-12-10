@@ -7,6 +7,9 @@
  * 광고·스폰서십 판매, 미성년자 대상 상품은 취급하지 않습니다.
  */
 
+export const POLAR_SERVER = import.meta.env.VITE_POLAR_SERVER || 'sandbox';
+export const PRIMARY_POLAR_PRODUCT_ID = import.meta.env.VITE_POLAR_PRODUCT_ID_AVATAR_PACK || '';
+
 export const POLAR_CONFIG = {
   organizationName: '동네 워밍업 (Warmup Digital Studio)',
   merchantOfRecord: 'Polar Software, Inc.',
@@ -53,8 +56,10 @@ export const POLAR_AUP_GUARDS = [
 export const POLAR_PRODUCTS = [
   {
     id: 'digital-avatar-pack',
+    polarProductId:
+      import.meta.env.VITE_POLAR_PRODUCT_ID_AVATAR_PACK || PRIMARY_POLAR_PRODUCT_ID,
     polarCategory: 'Digital Products · Design Assets',
-    badge: '디지털 에셋 팩',
+    badge: 'Polar 결제 연동됨',
     title: '도트 미니미 아바타 SVG·PNG 에셋 팩',
     tagline: '픽셀 스타일 캐릭터 파츠 30종 + 벡터 소스 즉시 다운로드',
     description:
@@ -73,6 +78,7 @@ export const POLAR_PRODUCTS = [
   },
   {
     id: 'digital-room-bundle',
+    polarProductId: import.meta.env.VITE_POLAR_PRODUCT_ID_ROOM_BUNDLE || '',
     polarCategory: 'Digital Products · Design Assets',
     badge: '2D 룸 에셋 번들',
     title: '2D 미니 라운지 배경 & 인테리어 에셋 번들',
@@ -93,6 +99,7 @@ export const POLAR_PRODUCTS = [
   },
   {
     id: 'digital-routine-templates',
+    polarProductId: import.meta.env.VITE_POLAR_PRODUCT_ID_TEMPLATE_KIT || '',
     polarCategory: 'Digital Products · Templates & E-book',
     badge: '디지털 템플릿 · 전자책',
     title: '소모임·루틴 운영 디지털 가이드 & 템플릿 키트',
@@ -113,6 +120,7 @@ export const POLAR_PRODUCTS = [
   },
   {
     id: 'saas-miniroom-pro',
+    polarProductId: import.meta.env.VITE_POLAR_PRODUCT_ID_SAAS_PRO || '',
     polarCategory: 'Software & SaaS',
     badge: 'SaaS 월간 구독',
     title: '워밍업 미니룸 스튜디오 Pro 라이선스',
@@ -135,19 +143,42 @@ export const POLAR_PRODUCTS = [
 
 /**
  * Polar 공식 호스트 체크아웃 URL인지 검증합니다.
- * 외부 결제 링크가 설정된 경우에만 실제 Polar Checkout으로 연결합니다.
  */
 export function isValidPolarCheckoutUrl(url) {
   if (!url || typeof url !== 'string') return false;
   try {
     const parsed = new URL(url);
-    return (
-      parsed.protocol === 'https:' &&
-      (parsed.hostname === 'buy.polar.sh' ||
-        parsed.hostname === 'sandbox.polar.sh' ||
-        parsed.hostname.endsWith('.polar.sh'))
-    );
+    const expectedHost = POLAR_SERVER === 'production' ? 'buy.polar.sh' : 'sandbox.polar.sh';
+    return parsed.protocol === 'https:' && parsed.hostname === expectedHost;
   } catch {
     return false;
   }
+}
+
+export async function createPolarCheckoutSession({ productId, customerEmail }) {
+  const response = await fetch('/api/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      productId,
+      ...(customerEmail ? { customerEmail } : {}),
+    }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data?.url) {
+    const err = new Error(data?.message || 'Polar 결제 세션을 생성하지 못했습니다.');
+    err.code = data?.error || 'CHECKOUT_ERROR';
+    throw err;
+  }
+  return data;
+}
+
+export async function fetchPolarCheckoutStatus(checkoutId) {
+  const response = await fetch(`/api/checkout-status?id=${encodeURIComponent(checkoutId)}`);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.message || '결제 상태를 확인하지 못했습니다.');
+  }
+  return data;
 }

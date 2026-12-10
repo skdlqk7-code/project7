@@ -1,4 +1,4 @@
-import React, { lazy, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
 import {
   MapPin,
   ShoppingBag,
@@ -12,6 +12,7 @@ import {
   KeyRound,
   LogIn,
   LogOut,
+  CheckCircle2,
 } from 'lucide-react';
 
 import {
@@ -20,7 +21,7 @@ import {
   INITIAL_POSTS,
   INITIAL_FEEDS,
 } from './constants/data';
-import { POLAR_CONFIG } from './constants/polarConfig';
+import { POLAR_CONFIG, fetchPolarCheckoutStatus } from './constants/polarConfig';
 
 import Onboarding from './components/Onboarding';
 import AvatarRenderer from './components/AvatarRenderer';
@@ -73,7 +74,40 @@ export default function App() {
   // 6. 활성 라이브룸 방
   const [activeRoom, setActiveRoom] = useState(INITIAL_ROOMS[0]);
 
-  // 7. 내 도트 아바타 상태 (브라우저 미리보기 전용, 가상 캐시 잔액 미사용)
+  // 7. Polar 결제 결과 검증 상태
+  const [checkoutResult, setCheckoutResult] = useState(null);
+
+  const verifyCheckout = async (checkoutId) => {
+    if (!checkoutId) return;
+    setShowOnboarding(false);
+    setActiveTab('avatar');
+    setCheckoutResult({ loading: true, id: checkoutId });
+
+    try {
+      const statusData = await fetchPolarCheckoutStatus(checkoutId);
+      setCheckoutResult({ loading: false, ...statusData });
+    } catch (err) {
+      setCheckoutResult({
+        loading: false,
+        id: checkoutId,
+        error: err?.message || '결제 상태를 확인하지 못했습니다.',
+      });
+    }
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const checkoutId = params.get('checkout_id');
+    if (checkoutId) {
+      verifyCheckout(checkoutId);
+      params.delete('checkout_id');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+  }, []);
+
+  // 8. 내 도트 아바타 상태 (브라우저 미리보기 전용, 가상 캐시 잔액 미사용)
   const [myAvatar, setMyAvatar] = useState({
     name: '나(현진)',
     gender: 'female',
@@ -325,9 +359,58 @@ export default function App() {
             <AvatarStore
               myAvatar={myAvatar}
               setMyAvatar={setMyAvatar}
+              onCheckoutSuccess={verifyCheckout}
             />
           )}
         </main>
+
+        {/* Polar 결제 결과 확인 모달 */}
+        {checkoutResult && (
+          <div
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onMouseDown={(e) => e.target === e.currentTarget && setCheckoutResult(null)}
+          >
+            <div className="w-full max-w-[380px] bg-white rounded-3xl p-5 space-y-3 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-stone-100 pb-2.5">
+                <h3 className="font-black text-sm text-stone-900 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#008A56]" />
+                  Polar 결제 상태 확인
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCheckoutResult(null)}
+                  className="p-1 rounded-full hover:bg-stone-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4 text-stone-400" />
+                </button>
+              </div>
+              {checkoutResult.loading ? (
+                <p className="text-xs text-stone-600 py-4 text-center">Polar 주문 상태를 확인하고 있습니다…</p>
+              ) : checkoutResult.error ? (
+                <p className="text-xs text-rose-700 bg-rose-50 p-3 rounded-2xl">{checkoutResult.error}</p>
+              ) : (
+                <div className="space-y-2 text-xs text-stone-700">
+                  <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">
+                    결제 상태: {checkoutResult.status || '확인됨'}
+                    {checkoutResult.productName ? ` · ${checkoutResult.productName}` : ''}
+                  </div>
+                  <p className="text-[11px] text-stone-500 leading-relaxed">
+                    주문 ID: <span className="font-mono">{checkoutResult.id}</span>
+                    <br />
+                    영수증 및 디지털 다운로드 링크는 결제 시 입력하신 이메일로 Polar가 자동 발송합니다.
+                  </p>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setCheckoutResult(null)}
+                className="w-full py-2.5 rounded-2xl bg-[#6B2896] text-white text-xs font-black cursor-pointer"
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        )}
 
         <footer className="border-t border-purple-100 bg-white px-4 py-4 pb-24 text-center text-[10px] leading-relaxed text-stone-500">
           <nav aria-label="사이트 정보" className="flex flex-wrap justify-center gap-x-3 gap-y-1.5">

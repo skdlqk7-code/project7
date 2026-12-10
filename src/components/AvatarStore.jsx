@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PolarEmbedCheckout } from '@polar-sh/checkout/embed';
 import AvatarRenderer from './AvatarRenderer';
 import { AVATAR_CUSTOMIZE_OPTIONS, ROOM_INTERIOR_ITEMS } from '../constants/data';
 import {
@@ -7,6 +8,7 @@ import {
   POLAR_AUP_GUARDS,
   POLAR_POLICY_LINKS,
   isValidPolarCheckoutUrl,
+  createPolarCheckoutSession,
 } from '../constants/polarConfig';
 import {
   ShieldCheck,
@@ -18,13 +20,21 @@ import {
   Mail,
   FileCheck2,
   PackageCheck,
+  LoaderCircle,
 } from 'lucide-react';
 
-export default function AvatarStore({ myAvatar, setMyAvatar, initialTab = 'store' }) {
+export default function AvatarStore({
+  myAvatar,
+  setMyAvatar,
+  initialTab = 'store',
+  onCheckoutSuccess,
+}) {
   // 'store' | 'gender' | 'hair' | 'outfit' | 'acc' | 'interior'
   const [activeCategory, setActiveCategory] = useState(initialTab);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [isCreatingCheckout, setIsCreatingCheckout] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [previewToast, setPreviewToast] = useState('');
 
@@ -49,18 +59,61 @@ export default function AvatarStore({ myAvatar, setMyAvatar, initialTab = 'store
     setCheckoutNotice('');
   };
 
-  const handleProceedToPolar = (e) => {
+  const openPolarOverlayOrRedirect = async (checkoutUrl, checkoutId) => {
+    try {
+      const embed = await PolarEmbedCheckout.create(checkoutUrl, { theme: 'light' });
+      embed.addEventListener('success', (event) => {
+        if (event.detail?.redirect && event.detail?.successURL) {
+          window.location.assign(event.detail.successURL);
+          return;
+        }
+        if (checkoutId) {
+          onCheckoutSuccess?.(checkoutId);
+        }
+      });
+      setSelectedProduct(null);
+    } catch {
+      window.location.assign(checkoutUrl);
+    }
+  };
+
+  const handleProceedToPolar = async (e) => {
     e.preventDefault();
-    if (!selectedProduct || !adultConfirmed) return;
+    if (!selectedProduct || !adultConfirmed || isCreatingCheckout) return;
+
+    setCheckoutNotice('');
 
     if (isValidPolarCheckoutUrl(selectedProduct.checkoutUrl)) {
-      window.open(selectedProduct.checkoutUrl, '_blank', 'noopener,noreferrer');
-      setSelectedProduct(null);
+      setIsCreatingCheckout(true);
+      try {
+        await openPolarOverlayOrRedirect(selectedProduct.checkoutUrl, null);
+      } finally {
+        setIsCreatingCheckout(false);
+      }
+      return;
+    }
+
+    if (selectedProduct.polarProductId) {
+      setIsCreatingCheckout(true);
+      try {
+        const session = await createPolarCheckoutSession({
+          productId: selectedProduct.polarProductId,
+          customerEmail: customerEmail.trim(),
+        });
+        await openPolarOverlayOrRedirect(session.url, session.checkoutId);
+      } catch (err) {
+        setCheckoutNotice(
+          err?.message ||
+            'Polar 결제 세션을 생성할 수 없습니다. Cloudflare Pages 환경 변수(POLAR_ACCESS_TOKEN) 설정 여부를 확인해 주세요.'
+        );
+      } finally {
+        setIsCreatingCheckout(false);
+      }
       return;
     }
 
     setCheckoutNotice(
-      'Polar Checkout Link가 아직 연결되지 않았습니다. Polar 대시보드에서 생성한 buy.polar.sh 링크를 환경변수(VITE_POLAR_CHECKOUT_*) 또는 src/constants/polarConfig.js에 입력하면 즉시 공식 결제창으로 연결됩니다.'
+      '이 상품의 Polar Product ID 또는 Checkout Link가 아직 연결되지 않았습니다. VITE_POLAR_PRODUCT_ID_* 또는 VITE_POLAR_CHECKOUT_* 값을 설정해 주세요.'
     );
   };
 
@@ -158,9 +211,16 @@ export default function AvatarStore({ myAvatar, setMyAvatar, initialTab = 'store
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-50 text-[#6B2896]">
-                    {product.polarCategory}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-50 text-[#6B2896]">
+                      {product.polarCategory}
+                    </span>
+                    {product.polarProductId && (
+                      <span className="inline-block text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#008A56] border border-emerald-200">
+                        {product.badge}
+                      </span>
+                    )}
+                  </div>
                   <h3 className="text-sm font-black text-stone-900 mt-1.5">{product.title}</h3>
                   <p className="text-[11px] font-semibold text-[#008A56] mt-0.5">{product.tagline}</p>
                 </div>
@@ -491,10 +551,30 @@ export default function AvatarStore({ myAvatar, setMyAvatar, initialTab = 'store
                 <span>Merchant of Record:</span>
                 <span className="font-bold">{POLAR_CONFIG.merchantOfRecord}</span>
               </div>
+              {selectedProduct.polarProductId && (
+                <div className="flex justify-between gap-2 text-stone-500 text-[10px]">
+                  <span>Product ID:</span>
+                  <span className="font-mono truncate">{selectedProduct.polarProductId}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[#6B2896] font-black pt-1.5 border-t border-stone-200">
                 <span>판매 가격:</span>
                 <span>{selectedProduct.priceDisplay} ({selectedProduct.priceDetail})</span>
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="polar-customer-email" className="block text-[11px] font-bold text-stone-700 mb-1">
+                영수증 · 다운로드 링크 수신 이메일 <span className="font-normal text-stone-400">선택</span>
+              </label>
+              <input
+                id="polar-customer-email"
+                type="email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="name@example.com (결제창에서도 입력 가능)"
+                className="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#6B2896]/20 focus:border-[#6B2896]"
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -537,11 +617,15 @@ export default function AvatarStore({ myAvatar, setMyAvatar, initialTab = 'store
 
             <button
               type="submit"
-              disabled={!adultConfirmed}
+              disabled={!adultConfirmed || isCreatingCheckout}
               className="w-full py-3.5 rounded-2xl bg-[#6B2896] hover:bg-[#521c75] disabled:bg-stone-300 disabled:cursor-not-allowed text-white text-xs font-black shadow-md cursor-pointer transition-colors flex items-center justify-center gap-1.5"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Polar 공식 결제창으로 이동
+              {isCreatingCheckout ? (
+                <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <ExternalLink className="w-3.5 h-3.5" />
+              )}
+              {isCreatingCheckout ? 'Polar 결제창 준비 중…' : 'Polar 공식 결제로 진행'}
             </button>
 
             <p className="text-center text-[10px] text-stone-400">
