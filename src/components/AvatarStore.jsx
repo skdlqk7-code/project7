@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PolarEmbedCheckout } from '@polar-sh/checkout/embed';
 import AvatarRenderer from './AvatarRenderer';
 import { AVATAR_CUSTOMIZE_OPTIONS, ROOM_INTERIOR_ITEMS } from '../constants/data';
@@ -37,6 +37,28 @@ export default function AvatarStore({
   const [isCreatingCheckout, setIsCreatingCheckout] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [previewToast, setPreviewToast] = useState('');
+  const [polarProducts, setPolarProducts] = useState(POLAR_PRODUCTS);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch('/api/polar-config')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((config) => {
+        if (cancelled || !config?.products) return;
+        setPolarProducts((products) =>
+          products.map((product) => ({
+            ...product,
+            polarProductId: config.products[product.id] || product.polarProductId,
+          }))
+        );
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isFemale = (myAvatar.gender || 'female') === 'female';
 
@@ -204,7 +226,7 @@ export default function AvatarStore({
             </p>
           </div>
 
-          {POLAR_PRODUCTS.map((product) => (
+          {polarProducts.map((product) => (
             <article
               key={product.id}
               className="p-4 rounded-3xl bg-white border border-purple-100 shadow-xs space-y-3"
